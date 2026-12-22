@@ -1,4 +1,4 @@
-﻿acronimo;densidad_g_cm3;D_m_s;P_kbar;referencia;nota
+﻿acronym;density_g_cm3;D_m_s;P_kbar;reference;note
 abh;1,64;7200;;8;
 abh;1,78;7600;;48;
 AFX902;1,74;8340;290;8;
@@ -9,7 +9,7 @@ BCHMX/PIB (91/9);1,66;8266;;44;
 BCHMX/SYLGARD (85/15);1,58;7858;;3;
 BCHMX/VITON (95/5);1,78;8520;;24;
 BCHMX/VITON (95/5);1,82;8740;;24;
-BCHMX/VITON (97/3);1,79;8650;;3;El 3 % de Viton B de la composición se toma como Viton A en el cálculo
+BCHMX/VITON (97/3);1,79;8650;;3;The 3% of Viton B in the composition is taken as Viton A in the calculation
 btf;1,76;8260;;8;
 btf;1,82;;338;2;
 btf;1,84;;345;2;
@@ -123,7 +123,7 @@ FOX-7/TNT (30/70);1,62;7060;;52;
 FOX-7/TNT (60/40);1,70;7600;;52;
 FOX-7/VITON (95/5);1,85;8400;;35;
 FOX-7/WAX (98.5/1.5);1,76;8335;;1;
-H2O2/H2O (90,5/9,5);1,39;6140;;37;Con H2O(l) en lugar de H2O(g): D KJ = 6482 m/s y D DEoS = 6266 m/s
+H2O2/H2O (90,5/9,5);1,39;6140;;37;With H2O(l) instead of H2O(g): D KJ = 6482 m/s and D DEoS = 6266 m/s
 ha;1,20;7320;;19;
 hac;1,13;7570;166;39;
 HAC/W (60/40);1,09;6270;;39;

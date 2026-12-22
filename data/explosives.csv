@@ -1,4 +1,4 @@
-﻿acronimo;nombre;C;H;N;O;X_pct;dH_cal_g;referencia
+﻿acronym;name;C;H;N;O;X_pct;dH_cal_g;reference
 abh;azobis(2,2’,4,4’,6,6’-hexanitrobiphenyl);2,745;0,686;1,601;2,745;0,0;133;8
 AFX902;AFX902;1,046;3,745;3,651;1,826;3,3;-299;c
 bchmx;cis-1,3,4,6-tetranitrooctahydroimidazo-[4,5-d]imidazole;1,360;2,040;2,720;2,720;0,0;192;3
@@ -22,7 +22,7 @@ CL-20/HTPB (92/8);CL-20/HTPB (92/8);1,832;2,159;2,527;2,526;0,0;412;c
 CL-20/PIB (91/9);CL-20/PIB (91/9);1,835;2,366;2,492;2,542;0,0;381;c
 CL20/SYLGARD (85/15);CL20/SYLGARD (85/15);1,545;2,298;2,365;2,540;5,4;-46;3
 COMP B;COMP B;2,032;2,637;2,177;2,653;0,0;10;c
-COMP C3;composition c3 (as single);1,899;2,829;2,339;2,599;0,0;-14;8, 10 (media)
+COMP C3;composition c3 (as single);1,899;2,829;2,339;2,599;0,0;-14;8, 10 (mean)
 COMP C4;COMP C4;1,818;3,578;2,458;2,508;0,0;33;c
 daaf;3,3′-diamino-4,4′-azoxyfurazan;1,886;1,886;3,771;1,414;0,0;500;35
 DAAF/HMX/VITON (45/50/5);DAAF/HMX/VITON (45/50/5);1,658;2,293;3,048;1,987;3,3;166;c
@@ -215,7 +215,7 @@ tetryl;n-methyl-n-nitro-2,4,6-trinitroaniline;2,438;1,741;1,741;2,786;0,0;28;48
 TKX-50/VITON (95/5);TKX-50/VITON (95/5);0,938;3,312;4,023;1,609;3,3;340;c
 tna;2,4,6-trinitroaniline;2,630;1,753;1,753;2,630;0,0;-78;48
 tnan;2,4,6-trinitroanisole;2,879;2,056;1,234;2,879;0,0;-149;48
-tnb;trinitrobenceno;2,815;1,408;1,408;2,815;0,0;42;48
+tnb;trinitrobenzene;2,815;1,408;1,408;2,815;0,0;42;48
 tneof;tris(2,2,2-trinitroethyl)orthoformate;1,265;1,265;1,627;3,796;0,0;-232;48
 tnetb;trinitroethyltrinitrobutyrate;1,554;1,554;1,554;3,626;0,0;-307;48
 tnm;tetranitromethane;0,510;0,000;2,040;4,081;0,0;45;47

@@ -1,4 +1,4 @@
-"""Pruebas de index.html frente a deos.py, la hoja de Excel y los CSV de datos/."""
+"""Pruebas de index.html frente a deos.py, la hoja de Excel y los CSV de data/."""
 import csv
 import importlib.util
 import os
@@ -6,6 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import openpyxl
 import pytest
 from playwright.sync_api import sync_playwright
@@ -70,29 +71,29 @@ def descargar(pagina, boton, destino):
 
 
 def test_datos_al_dia():
-    r = subprocess.run([sys.executable, RAIZ / 'herramientas' / 'incrustar_datos.py', '--comprobar'])
+    r = subprocess.run([sys.executable, RAIZ / 'tools' / 'embed_data.py', '--check'])
     assert r.returncode == 0
 
 
 def test_recuentos(pagina):
     """Los mismos recuentos que DEoS_Database.pdf."""
-    medidas = leer_csv(RAIZ / 'datos' / 'medidas.csv')
-    assert len(leer_csv(RAIZ / 'datos' / 'explosivos.csv')) == 238
+    medidas = leer_csv(RAIZ / 'data' / 'measurements.csv')
+    assert len(leer_csv(RAIZ / 'data' / 'explosives.csv')) == 238
     assert len(medidas) == 540
     assert sum(m['D_m_s'] != '' for m in medidas) == 519
     assert sum(m['P_kbar'] != '' for m in medidas) == 263
     assert pagina.evaluate('[Base.E0.length, Base.M0.length]') == [238, 540]
     # Ninguna fila defectuosa ni medida sin su explosivo
     assert pagina.evaluate('''[...Base.E0.map(Base.malE), ...Base.M0.map(Base.malM),
-        ...Base.M0.map(m => Base.buscar(m.acronimo) ? '' : m.acronimo)].filter(Boolean)''') == []
+        ...Base.M0.map(m => Base.buscar(m.acronym) ? '' : m.acronym)].filter(Boolean)''') == []
 
 
 def test_igual_que_deos_py(pagina, deos):
-    exp = {e['acronimo'].lower(): e for e in leer_csv(RAIZ / 'datos' / 'explosivos.csv')}
+    exp = {e['acronym'].lower(): e for e in leer_csv(RAIZ / 'data' / 'explosives.csv')}
     casos = []
-    for m in leer_csv(RAIZ / 'datos' / 'medidas.csv'):
-        e = exp[m['acronimo'].lower()]
-        casos.append(dict(rho=num(m['densidad_g_cm3']), C=num(e['C']), H=num(e['H']), N=num(e['N']),
+    for m in leer_csv(RAIZ / 'data' / 'measurements.csv'):
+        e = exp[m['acronym'].lower()]
+        casos.append(dict(rho=num(m['density_g_cm3']), C=num(e['C']), H=num(e['H']), N=num(e['N']),
                           O=num(e['O']), W=num(e['X_pct']), HR=num(e['dH_cal_g'])))
     assert len(casos) == 540
     for caso, r in zip(casos, pagina.evaluate(CALCULAR, casos)):
@@ -116,25 +117,25 @@ def test_igual_que_excel(pagina):
 
 
 def test_entrada_y_avisos(pagina):
-    for campo, valor in dict(rho='1,90', C='2.30', H='2,23', N='2,21', O='2,21', W='3,81', HR='-205,5').items():
+    for campo, valor in dict(rho='1.90', C='2,30', H='2,23', N='2,21', O='2,21', W='3,81', HR='-205,5').items():
         pagina.fill('#' + campo, valor)
     # Ejemplo de deos.py: D = 7878,01 m/s y P = 28,92 GPa
     assert pagina.inner_text('#kD') == '7878'
-    assert pagina.inner_text('#kP') == '28,9'
+    assert pagina.inner_text('#kP') == '28.9'
     assert pagina.inner_text('#aviso') == ''
     pagina.fill('#rho', '0,9')
-    assert 'mayores que 1 g/cm³' in pagina.inner_text('#aviso')
+    assert 'above 1 g/cm³' in pagina.inner_text('#aviso')
     pagina.fill('#rho', '1,9')
     pagina.fill('#W', '12')
-    assert 'menos de un 10 %' in pagina.inner_text('#aviso')
+    assert 'less than 10%' in pagina.inner_text('#aviso')
     pagina.fill('#W', '0')
     pagina.fill('#C', 'abc')
-    assert 'Falta o no es válido: C' in pagina.inner_text('#aviso')
+    assert 'Missing or not valid: C' in pagina.inner_text('#aviso')
     assert pagina.inner_text('#kD') == '—'
     assert pagina.is_disabled('#bCsv')
     pagina.fill('#C', '2,3')
     pagina.fill('#HR', '-5000')
-    assert 'negativo o nulo' in pagina.inner_text('#aviso')
+    assert 'negative or zero' in pagina.inner_text('#aviso')
 
 
 def test_anadir_exportar_importar_y_borrar(pagina, navegador, tmp_path):
@@ -151,19 +152,20 @@ def test_anadir_exportar_importar_y_borrar(pagina, navegador, tmp_path):
     pagina.reload()     # se conservan en el navegador
     assert pagina.evaluate(cuenta) == [1, 1]
 
-    exp = descargar(pagina, '#bDE', tmp_path / 'explosivos.csv')
-    med = descargar(pagina, '#bDM', tmp_path / 'medidas.csv')
+    pagina.click('#tabDatabase')
+    exp = descargar(pagina, '#bDE', tmp_path / 'explosives.csv')
+    med = descargar(pagina, '#bDM', tmp_path / 'measurements.csv')
     filas = leer_csv(exp)
     assert len(filas) == 239
-    assert filas[-1]['nombre'] == 'Explosivo; de "prueba"'
+    assert filas[-1]['name'] == 'Explosivo; de "prueba"'
     ultima = leer_csv(med)[-1]
-    assert (ultima['acronimo'], ultima['D_m_s'], ultima['P_kbar']) == ('prueba-1', '8100', '295')
+    assert (ultima['acronym'], ultima['D_m_s'], ultima['P_kbar']) == ('prueba-1', '8100', '295')
 
     # En otro navegador: la segunda importación no duplica nada
     ctx = navegador.new_context()
     otra = ctx.new_page()
     otra.goto((RAIZ / 'index.html').as_uri())
-    for texto in ('Importados 1 explosivos y 1 medidas', 'Importados 0 explosivos y 0 medidas'):
+    for texto in ('Imported: explosives, 1; measurements, 1.', 'Imported: explosives, 0; measurements, 0.'):
         otra.set_input_files('#fImp', [exp, med])
         otra.wait_for_function('t => document.getElementById("mImp").textContent.includes(t)', arg=texto)
         assert otra.evaluate(cuenta) == [1, 1]
@@ -181,10 +183,106 @@ def test_anadir_exportar_importar_y_borrar(pagina, navegador, tmp_path):
 def test_mezclar_no_pisa_la_base(pagina):
     r = pagina.evaluate('''() => {
       const antes = JSON.stringify(Base.E0), hmx = Base.buscar('hmx');
-      const m = {acronimo:'hmx', densidad_g_cm3:1.5, D_m_s:7777, P_kbar:null, referencia:'x', nota:''};
+      const m = {acronym:'hmx', density_g_cm3:1.5, D_m_s:7777, P_kbar:null, reference:'x', note:''};
       const r = Base.mezclar([{...hmx, C: hmx.C + 1}], [m]);
-      return {r, igual: antes === JSON.stringify(Base.E0), medida: Base.S.M[0].acronimo};
+      return {r, igual: antes === JSON.stringify(Base.E0), medida: Base.S.M[0].acronym};
     }''')
     assert r['igual']
     assert r['r']['renombrados'] == ['hmx (2)']
     assert r['medida'] == 'hmx (2)'
+
+
+def test_admite_datos_de_la_version_en_espanol(pagina, tmp_path):
+    """CSV con las columnas antiguas y datos ya guardados en el navegador."""
+    exp, med = tmp_path / 'explosivos.csv', tmp_path / 'medidas.csv'
+    exp.write_text('acronimo;nombre;C;H;N;O;X_pct;dH_cal_g;referencia\n'
+                   'viejo;Explosivo viejo;1,5;2,5;2,5;2,6;0;10;r1\n', encoding='utf-8')
+    med.write_text('acronimo;densidad_g_cm3;D_m_s;P_kbar;referencia;nota\nviejo;1,7;8100;295;r2;n\n',
+                   encoding='utf-8')
+    pagina.set_input_files('#fImp', [exp, med])
+    pagina.wait_for_function('document.getElementById("mImp").textContent.includes("explosives, 1; measurements, 1.")')
+    esperado = [{'acronym': 'viejo', 'name': 'Explosivo viejo', 'C': 1.5, 'H': 2.5, 'N': 2.5, 'O': 2.6,
+                 'X_pct': 0, 'dH_cal_g': 10, 'reference': 'r1'},
+                {'acronym': 'viejo', 'density_g_cm3': 1.7, 'D_m_s': 8100, 'P_kbar': 295,
+                 'reference': 'r2', 'note': 'n'}]
+    datos = '[...Base.S.E, ...Base.S.M]'
+    assert pagina.evaluate(datos) == esperado
+    pagina.evaluate("""() => localStorage.setItem('deos-datos-v1', JSON.stringify({
+      E: [{acronimo:'viejo', nombre:'Explosivo viejo', C:1.5, H:2.5, N:2.5, O:2.6, X_pct:0, dH_cal_g:10, referencia:'r1'}],
+      M: [{acronimo:'viejo', densidad_g_cm3:1.7, D_m_s:8100, P_kbar:295, referencia:'r2', nota:'n'}]}))""")
+    pagina.reload()
+    assert pagina.evaluate(datos) == esperado
+
+
+def test_validacion_igual_que_deos_py(pagina, deos):
+    """Estadísticas de la pestaña frente a las calculadas aquí con deos.py."""
+    exp = {e['acronym'].lower(): e for e in leer_csv(RAIZ / 'data' / 'explosives.csv')}
+    pares = {'D': [], 'P': []}      # (medida, calculado, grupo, tramo)
+    for m in leer_csv(RAIZ / 'data' / 'measurements.csv'):
+        e = exp[m['acronym'].lower()]
+        C, H, N, O, W, HR = (num(e[k]) for k in ('C', 'H', 'N', 'O', 'X_pct', 'dH_cal_g'))
+        rho = num(m['density_g_cm3'])
+        _, _, _, D, P, *_ = deos.main(rho=rho, C=C, H=H, N=N, O=O, W=W, HR=HR)
+        grupo = 3 if W > 0 else 2 if C == 0 else 1 if H == 0 else 0
+        tramo = int(np.searchsorted([1.2, 1.4, 1.6, 1.8], rho, side='right'))
+        if m['D_m_s']:
+            pares['D'].append((num(m['D_m_s']), float(D), grupo, tramo))
+        if m['P_kbar']:
+            pares['P'].append((num(m['P_kbar']) / 10, float(P), grupo, tramo))
+
+    res = pagina.evaluate('''() => {
+      const f = Validacion.comparar(Base.M0, Base.buscar).filas, r = {};
+      for (const k of ['D', 'P']) r[k] = [f, ...[0,1,2,3].map(g => f.filter(x => x.grupo === g)),
+        ...[0,1,2,3,4].map(t => f.filter(x => x.tramo === t))].map(x => Validacion.resumen(x, k));
+      return r;
+    }''')
+    for k, filas in pares.items():
+        a = np.array(filas)
+        partes = [a] + [a[a[:, 2] == g] for g in range(4)] + [a[a[:, 3] == t] for t in range(5)]
+        for parte, r in zip(partes, res[k], strict=True):
+            if not len(parte):
+                assert r is None
+                continue
+            med, calc = parte[:, 0], parte[:, 1]
+            err = calc / med - 1
+            esperado = [len(parte), err.mean(), abs(err).mean(), np.sqrt((err**2).mean()),
+                        np.sqrt(((calc - med)**2).mean()), (abs(err) <= .05).mean(), (abs(err) <= .1).mean()]
+            assert [r[c] for c in ('n', 'medio', 'absoluto', 'rms', 'rmse', 'en5', 'en10')] == pytest.approx(
+                esperado, rel=1e-9, abs=1e-12)
+    # Estadísticas de DEoS_Database.pdf
+    assert [res['D'][0]['n'], res['P'][0]['n']] == [519, 263]
+    assert [round(res[k][0][c] * 100, 1) for k in 'DP' for c in ('absoluto', 'rms')] == [1.3, 1.7, 4.9, 6.0]
+
+
+def test_pestana_validacion(pagina, tmp_path):
+    pagina.click('#tabValidation')
+    assert pagina.is_hidden('#pCalculator')
+    assert 'not an independent validation' in pagina.inner_text('#pValidation')
+    fila = pagina.locator('#vTotal tr').first.locator('td').all_inner_texts()
+    assert (fila[1], fila[3], fila[4], fila[7]) == ('519', '1.3%', '1.7%', '100%')
+    assert [pagina.locator(f'#{g} .pt').count() for g in ('vD', 'vP', 'vDe', 'vPe')] == [519, 263, 519, 263]
+
+    filas = leer_csv(descargar(pagina, '#bVal', tmp_path / 'v.csv'))
+    assert len(filas) == 540
+    assert {f['source'] for f in filas} == {'database'}
+
+    # El mayor error de D abre la calculadora con su explosivo y su densidad
+    assert pagina.locator('#vMaxD tr').count() == 10
+    pagina.locator('#vMaxD button').first.click()
+    assert pagina.is_visible('#pCalculator')
+    assert (pagina.input_value('#acr'), pagina.input_value('#rho')) == ('H2O2/H2O (90,5/9,5)', '1.39')
+
+    # Los datos propios entran al añadirlos y se pueden ver aparte
+    for campo, valor in dict(mR='1.39', mD='6300').items():
+        pagina.locator('#' + campo).evaluate('(e, v) => e.value = v', valor)
+    pagina.locator('#bMed').evaluate('b => b.click()')
+    pagina.click('#tabValidation')
+    assert pagina.locator('#vD .pt').count() == 520
+    pagina.select_option('#vSolo', 'mio')
+    assert pagina.locator('#vD .pt').count() == 1
+    assert 'No data.' in pagina.inner_text('#vP')
+    pagina.select_option('#vSolo', 'base')
+    assert pagina.locator('#vD .pt').count() == 519
+
+    pagina.reload()     # la dirección conserva la pestaña
+    assert pagina.is_visible('#pValidation')

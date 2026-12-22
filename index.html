@@ -4,14 +4,14 @@ DEoS: velocidad y presión de detonación a partir de la composición y la densi
 Interfaz del modelo de deos.py (F. G. Bastante, M. Araújo, E. Giráldez,
 Phys. Chem. Chem. Phys., 2022, 24, 8189-8195, doi:10.1039/D2CP00085G).
 Copyright (c) 2022 FGBASTANTE. Licencia MIT (ver LICENSE).
-Los bloques datos-* son una copia de datos/*.csv: no los edites aquí,
-cambia los CSV y ejecuta python herramientas/incrustar_datos.py
+Los bloques data-* son una copia de data/*.csv: no los edites aquí,
+cambia los CSV y ejecuta python tools/embed_data.py
 -->
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEoS · Parámetros de detonación de explosivos</title>
+<title>DEoS · Detonation parameters of explosives</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fff'/%3E%3Crect x='.75' y='.75' width='62.5' height='62.5' rx='13.3' fill='none' stroke='%23d4dade' stroke-width='1.5'/%3E%3Cpath d='M14 12v38h38' fill='none' stroke='%2316191c' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M20 43 50 17' stroke='%23257de0' stroke-width='4.5' stroke-linecap='round'/%3E%3Cg fill='%23f47230' stroke='%23fff' stroke-width='2'%3E%3Ccircle cx='26' cy='34' r='5'/%3E%3Ccircle cx='36' cy='32' r='5'/%3E%3Ccircle cx='46' cy='18' r='5'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--panel:light-dark(#f2f4f6,#212427);--ink:light-dark(#16191c,#efefef);--mute:light-dark(#5b646d,#a3abb2);--line:light-dark(#d4dade,#394148);--grid:light-dark(#e6eaed,#2b3136);--field:light-dark(#fff,#15181a);--link:light-dark(#1d5bb8,#7db4f5);--modelo:light-dark(#257de0,#338ced);--medida:light-dark(#f47230,#e76624);--mia:light-dark(#00b894,#00a888);--err:light-dark(#b3261e,#ff9a92)}
@@ -46,6 +46,9 @@ th{font-weight:600;color:var(--mute)}.t{text-align:left}td.acr{white-space:norma
 .tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px #0003;white-space:nowrap}
 .ley{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--mute);margin-top:12px}.ley svg{width:18px;height:14px;vertical-align:-2px;margin-right:6px}
 .chip{font-size:12px;border:1px solid var(--mia);border-radius:4px;padding:0 5px;margin-left:6px;color:var(--ink)}
+.nota{border-left:4px solid var(--modelo);padding:6px 14px;background:var(--panel)}
+.tabs{background:var(--panel);border-bottom:1px solid var(--line);padding:0 max(4vw,16px)}.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mute);padding:8px 14px}.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--modelo)}.tabs :focus-visible{outline-offset:-3px}
 details{margin-top:16px;border:1px solid var(--line);border-radius:8px;padding:10px 14px}summary{cursor:pointer;font-weight:600}
 code{font-size:.92em;overflow-wrap:anywhere}
 @media(max-width:860px){.dos{grid-template-columns:minmax(0,1fr)}}
@@ -56,98 +59,147 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <header class="band hero"><div class="wrap">
  <div class="mast">
   <svg class="logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="13.3" fill="none" stroke="#d4dade" stroke-width="1.5"/><path d="M14 12v38h38" fill="none" stroke="#16191c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 43 50 17" stroke="#257de0" stroke-width="4.5" stroke-linecap="round"/><g fill="#f47230" stroke="#fff" stroke-width="2"><circle cx="26" cy="34" r="5"/><circle cx="36" cy="32" r="5"/><circle cx="46" cy="18" r="5"/></g></svg>
-  <div><h1>DEoS: parámetros de detonación</h1>
-  <p class="lema"><b>Herramienta docente y de investigación</b> · velocidad y presión de detonación · ecuación de estado DEoS · base de datos experimental</p></div>
+  <div><h1>DEoS: detonation parameters</h1>
+  <p class="lema"><b>Teaching and research tool</b> · detonation velocity and pressure · DEoS equation of state · experimental database</p></div>
  </div>
  <p class="cred"><b>Fernando García Bastante</b><a href="https://orcid.org/0000-0003-1974-1549">ORCID 0000-0003-1974-1549</a><span>CINTECX, Universidade de Vigo · GESSMin · Escola de Enxeñaría de Minas e Enerxía</span></p>
- <p class="small mute">Modelo de F. G. Bastante, M. Araújo y E. Giráldez, <i>Phys. Chem. Chem. Phys.</i>, 2022, 24, 8189-8195, <a href="https://doi.org/10.1039/D2CP00085G">doi:10.1039/D2CP00085G</a>.</p>
+ <p class="small mute">Model by F. G. Bastante, M. Araújo and E. Giráldez, <i>Phys. Chem. Chem. Phys.</i>, 2022, 24, 8189-8195, <a href="https://doi.org/10.1039/D2CP00085G">doi:10.1039/D2CP00085G</a>.</p>
 </div></header>
 
+<nav class="tabs"><div class="wrap" role="tablist" aria-label="Sections">
+ <button type="button" role="tab" id="tabCalculator" aria-controls="pCalculator" aria-selected="true">Calculator</button>
+ <button type="button" role="tab" id="tabValidation" aria-controls="pValidation" aria-selected="false" tabindex="-1">Validation</button>
+ <button type="button" role="tab" id="tabDatabase" aria-controls="pDatabase" aria-selected="false" tabindex="-1">Database</button>
+</div></nav>
+
 <main>
+<div id="pCalculator" role="tabpanel" aria-labelledby="tabCalculator">
 <section class="band"><div class="wrap dos">
  <div>
-  <h2>Datos de entrada</h2>
+  <h2>Input data</h2>
   <div class="campos">
-   <label class="a4">Cargar un explosivo de la base de datos<input id="buscar" list="lista" placeholder="Escribe un acrónimo: hmx, pent, RDX/TNT…" autocomplete="off"></label>
+   <label class="a4">Load an explosive from the database<input id="buscar" list="lista" placeholder="Type an acronym: hmx, pent, RDX/TNT…" autocomplete="off"></label>
    <datalist id="lista"></datalist>
-   <label class="a2">Nombre o acrónimo<input id="acr" autocomplete="off"></label>
-   <label class="a2">Densidad (g/cm³)<input id="rho" inputmode="decimal" autocomplete="off"></label>
+   <label class="a2">Name or acronym<input id="acr" autocomplete="off"></label>
+   <label class="a2">Density (g/cm³)<input id="rho" inputmode="decimal" autocomplete="off"></label>
    <label>C (mol)<input id="C" inputmode="decimal" autocomplete="off"></label>
    <label>H (mol)<input id="H" inputmode="decimal" autocomplete="off"></label>
    <label>N (mol)<input id="N" inputmode="decimal" autocomplete="off"></label>
    <label>O (mol)<input id="O" inputmode="decimal" autocomplete="off"></label>
-   <label class="a2">Otros elementos, Cl+F+P+Si (% en peso)<input id="W" inputmode="decimal" autocomplete="off"></label>
-   <label class="a2">Entalpía de formación ΔH° (cal/g)<input id="HR" autocomplete="off"></label>
+   <label class="a2">Other elements, Cl+F+P+Si (weight %)<input id="W" inputmode="decimal" autocomplete="off"></label>
+   <label class="a2">Enthalpy of formation ΔH° (cal/g)<input id="HR" autocomplete="off"></label>
   </div>
-  <p class="small mute">Los moles pueden ser por 100 g, como en la base de datos, o por mol de explosivo. ΔH° a 1 atm y 298 K. La base da los moles con tres decimales y ΔH° sin ellos.</p>
-  <details id="guardar"><summary>Guardar esta composición en la base de datos</summary>
+  <p class="small mute">The moles can be per 100 g, as in the database, or per mole of explosive. ΔH° at 1 atm and 298 K. The database gives the moles to three decimal places and ΔH° to the nearest unit.</p>
+  <details id="guardar"><summary>Save this composition to the database</summary>
    <div class="campos">
-    <label class="a4">Nombre completo (opcional)<input id="nomLargo" autocomplete="off"></label>
-    <label class="a4">Referencia (opcional)<input id="refExp" autocomplete="off"></label>
+    <label class="a4">Full name (optional)<input id="nomLargo" autocomplete="off"></label>
+    <label class="a4">Reference (optional)<input id="refExp" autocomplete="off"></label>
    </div>
-   <div class="fila"><button id="bExp" class="pr" type="button">Añadir explosivo</button><span id="mExp" class="small mute" role="status"></span></div>
+   <div class="fila"><button id="bExp" class="pr" type="button">Add explosive</button><span id="mExp" class="small mute" role="status"></span></div>
   </details>
  </div>
  <div>
-  <h2>Resultados</h2>
+  <h2>Results</h2>
   <p id="aviso" class="aviso" role="status"></p>
   <div class="kpis">
-   <div class="kpi"><span>Velocidad de detonación, D</span><b id="kD">—</b><span>m/s</span></div>
-   <div class="kpi"><span>Presión de detonación, P</span><b id="kP">—</b><span id="kPk">GPa</span></div>
-   <div class="kpi"><span>Calor de detonación, Q</span><b id="kQ">—</b><span>cal/g</span></div>
-   <div class="kpi"><span>Gamma en el estado CJ, γ</span><b id="kG">—</b><span>adimensional</span></div>
+   <div class="kpi"><span>Detonation velocity, D</span><b id="kD">—</b><span>m/s</span></div>
+   <div class="kpi"><span>Detonation pressure, P</span><b id="kP">—</b><span id="kPk">GPa</span></div>
+   <div class="kpi"><span>Heat of detonation, Q</span><b id="kQ">—</b><span>cal/g</span></div>
+   <div class="kpi"><span>Gamma at the CJ state, γ</span><b id="kG">—</b><span>dimensionless</span></div>
   </div>
-  <details><summary>Más resultados: parámetros del modelo y productos</summary>
+  <details><summary>More results: model parameters and products</summary>
    <div class="scroll"><table><tbody id="otros"></tbody></table></div>
   </details>
-  <div class="fila"><button id="bCsv" type="button">Descargar resultados (CSV)</button></div>
+  <div class="fila"><button id="bCsv" type="button">Download results (CSV)</button></div>
  </div>
 </div></section>
 
 <section class="band"><div class="wrap">
- <h2 id="hComp">Modelo y medidas</h2>
+ <h2 id="hComp">Model and measurements</h2>
  <p id="tComp" class="mute"></p>
  <div class="ley" id="ley"></div>
  <div class="dos" style="margin-top:8px">
-  <div><h3>Velocidad de detonación (m/s)</h3><div class="graf" id="gD"></div></div>
-  <div><h3>Presión de detonación (GPa)</h3><div class="graf" id="gP"></div></div>
+  <div><h3>Detonation velocity (m/s)</h3><div class="graf" id="gD"></div></div>
+  <div><h3>Detonation pressure (GPa)</h3><div class="graf" id="gP"></div></div>
  </div>
- <p class="small mute">Eje horizontal: densidad (g/cm³). La línea discontinua marca la densidad introducida. Error = modelo / medida − 1.</p>
+ <p class="small mute">Horizontal axis: density (g/cm³). The dashed line marks the density entered. Error = model / measured − 1.</p>
  <div id="zMed">
-  <div class="scroll alto" tabindex="0" aria-label="Medidas del explosivo"><table><thead><tr><th>Densidad</th><th>D medida</th><th>D modelo</th><th>Error D</th><th>P medida</th><th>P modelo</th><th>Error P</th><th class="t">Referencia</th><th></th></tr></thead><tbody id="tMed"></tbody></table></div>
-  <details><summary>Añadir una medida de este explosivo</summary>
+  <div class="scroll alto" tabindex="0" aria-label="Measurements of the explosive"><table><thead><tr><th>Density</th><th>Measured D</th><th>Model D</th><th>Error in D</th><th>Measured P</th><th>Model P</th><th>Error in P</th><th class="t">Reference</th><th></th></tr></thead><tbody id="tMed"></tbody></table></div>
+  <details><summary>Add a measurement of this explosive</summary>
    <div class="campos">
-    <label>Densidad (g/cm³)<input id="mR" inputmode="decimal" autocomplete="off"></label>
-    <label>D medida (m/s)<input id="mD" inputmode="decimal" autocomplete="off"></label>
-    <label>P medida (GPa)<input id="mP" inputmode="decimal" autocomplete="off"></label>
-    <label>Referencia<input id="mF" autocomplete="off"></label>
+    <label>Density (g/cm³)<input id="mR" inputmode="decimal" autocomplete="off"></label>
+    <label>Measured D (m/s)<input id="mD" inputmode="decimal" autocomplete="off"></label>
+    <label>Measured P (GPa)<input id="mP" inputmode="decimal" autocomplete="off"></label>
+    <label>Reference<input id="mF" autocomplete="off"></label>
    </div>
-   <div class="fila"><button id="bMed" class="pr" type="button">Añadir medida</button><span id="mMed" class="small mute" role="status">Basta con D o con P.</span></div>
+   <div class="fila"><button id="bMed" class="pr" type="button">Add measurement</button><span id="mMed" class="small mute" role="status">D or P is enough.</span></div>
   </details>
  </div>
 </div></section>
+</div>
 
+<div id="pValidation" role="tabpanel" aria-labelledby="tabValidation" hidden>
 <section class="band"><div class="wrap">
- <h2>Base de datos</h2>
+ <h2>DEoS against the experimental data</h2>
+ <p>Each measurement in the database is compared with the value DEoS gives at the same density. Error = model / measured − 1, so a positive error means that DEoS overestimates.</p>
+ <p class="nota"><b>These errors show the quality of the fit, not an independent validation.</b> DEoS was first fitted with 10 data points and, after the good results, finally fitted with the whole database.</p>
+ <div class="fila"><label style="flex:0 1 260px">Measurements<select id="vSolo"><option value="">All</option><option value="base">Published database only</option><option value="mio">Mine only</option></select></label>
+  <button id="bVal" type="button" style="align-self:end">Download comparison (CSV)</button></div>
+ <p id="vEstado" class="mute" role="status"></p>
+ <div class="scroll" tabindex="0" aria-label="Overall error"><table><thead id="vCab"></thead><tbody id="vTotal"></tbody></table></div>
+ <p class="small mute">RMS is the root mean square of the relative error; RMSE is the root mean square of the difference, in the units of each quantity.</p>
+</div></section>
+<section class="band"><div class="wrap">
+ <h2>Where the errors are</h2>
+ <div class="ley" id="vLey"></div>
+ <div class="dos" style="margin-top:14px">
+  <div><h3>Detonation velocity: DEoS against measured (m/s)</h3><div class="graf" id="vD"></div></div>
+  <div><h3>Detonation pressure: DEoS against measured (GPa)</h3><div class="graf" id="vP"></div></div>
+  <div><h3>Error in D (%) against density (g/cm³)</h3><div class="graf" id="vDe"></div></div>
+  <div><h3>Error in P (%) against density (g/cm³)</h3><div class="graf" id="vPe"></div></div>
+ </div>
+ <p class="small mute">In the two upper plots the horizontal axis is the measured value and the vertical axis is the DEoS value. The shaded band is ±5% for D and ±10% for P.</p>
+</div></section>
+<section class="band"><div class="wrap">
+ <h2>Errors by composition and density</h2>
+ <h3 style="margin-top:14px">Detonation velocity, D</h3>
+ <div class="scroll" tabindex="0" aria-label="Errors in D by group"><table><thead id="vCabD"></thead><tbody id="vGrD"></tbody></table></div>
+ <h3 style="margin-top:24px">Detonation pressure, P</h3>
+ <div class="scroll" tabindex="0" aria-label="Errors in P by group"><table><thead id="vCabP"></thead><tbody id="vGrP"></tbody></table></div>
+</div></section>
+<section class="band"><div class="wrap">
+ <h2>Largest errors</h2>
+ <p class="mute">The 10 measurements furthest from the model. The cause may be the model, the measurement or the transcription of the data. Open one to see it in the calculator.</p>
+ <div class="dos">
+  <div><h3>In D (m/s)</h3><div class="scroll" tabindex="0" aria-label="Largest errors in D"><table><thead class="cabMax"></thead><tbody id="vMaxD"></tbody></table></div></div>
+  <div><h3>In P (GPa)</h3><div class="scroll" tabindex="0" aria-label="Largest errors in P"><table><thead class="cabMax"></thead><tbody id="vMaxP"></tbody></table></div></div>
+ </div>
+</div></section>
+</div>
+
+<div id="pDatabase" role="tabpanel" aria-labelledby="tabDatabase" hidden>
+<section class="band"><div class="wrap">
+ <h2>Database</h2>
  <p id="tBase" class="mute"></p>
  <div class="fila">
-  <label style="flex:1 1 260px">Buscar por acrónimo o nombre<input id="filtro" type="search" autocomplete="off"></label>
-  <label style="flex:0 1 200px">Mostrar<select id="solo"><option value="">Todos</option><option value="mio">Solo los míos</option></select></label>
+  <label style="flex:1 1 260px">Search by acronym or name<input id="filtro" type="search" autocomplete="off"></label>
+  <label style="flex:0 1 200px">Show<select id="solo"><option value="">All</option><option value="mio">Mine only</option></select></label>
  </div>
- <div class="scroll alto" tabindex="0" aria-label="Explosivos de la base de datos"><table><thead><tr><th class="t">Acrónimo</th><th></th><th class="t">Nombre</th><th>C</th><th>H</th><th>N</th><th>O</th><th>Otros (%)</th><th>ΔH° (cal/g)</th><th>Medidas</th><th>Ref.</th></tr></thead><tbody id="tExp"></tbody></table></div>
- <h3 style="margin-top:24px">Tus datos</h3>
- <p>Lo que añades se guarda solo en este navegador. Para conservarlo, compartirlo o llevarlo al repositorio, descarga los dos ficheros: contienen la base completa con tus datos incluidos.</p>
- <div class="fila"><button id="bDE" type="button">Descargar explosivos.csv</button><button id="bDM" type="button">Descargar medidas.csv</button><button id="bImp" type="button">Importar CSV…</button><input id="fImp" type="file" accept=".csv,text/csv" multiple hidden></div>
+ <div class="scroll alto" tabindex="0" aria-label="Explosives in the database"><table><thead><tr><th class="t">Acronym</th><th></th><th class="t">Name</th><th>C</th><th>H</th><th>N</th><th>O</th><th>Other (%)</th><th>ΔH° (cal/g)</th><th>Data</th><th>Ref.</th></tr></thead><tbody id="tExp"></tbody></table></div>
+ <h3 style="margin-top:24px">Your data</h3>
+ <p>Whatever you add is stored only in this browser. To keep it, share it or take it to the repository, download both files: they contain the whole database, including your data. They use semicolons and decimal commas.</p>
+ <div class="fila"><button id="bDE" type="button">Download explosives.csv</button><button id="bDM" type="button">Download measurements.csv</button><button id="bImp" type="button">Import CSV…</button><input id="fImp" type="file" accept=".csv,text/csv" multiple hidden></div>
  <p id="mImp" class="small mute" role="status"></p>
- <details><summary>Cómo incorporar tus datos al repositorio</summary>
-  <ol><li>Descarga los dos ficheros y sustituye con ellos los de la carpeta <code>datos/</code>.</li><li>Ejecuta <code>python herramientas/incrustar_datos.py</code>, que los copia dentro de esta página.</li><li>Sube los cambios a GitHub. Desde entonces tus datos forman parte de la base para todo el mundo.</li></ol>
+ <details><summary>How to add your data to the repository</summary>
+  <ol><li>Download both files and use them to replace the ones in the <code>data/</code> folder.</li><li>Run <code>python tools/embed_data.py</code>, which copies them into this page.</li><li>Push the changes to GitHub. From then on your data are part of the database for everyone.</li></ol>
  </details>
- <details><summary>Referencias bibliográficas</summary><div class="scroll"><table><tbody id="tRef"></tbody></table></div></details>
+ <details><summary>References</summary><div class="scroll"><table><tbody id="tRef"></tbody></table></div></details>
 </div></section>
+</div>
 </main>
 
-<script type="text/csv" id="datos-explosivos">
-acronimo;nombre;C;H;N;O;X_pct;dH_cal_g;referencia
+<script type="text/csv" id="data-explosives">
+acronym;name;C;H;N;O;X_pct;dH_cal_g;reference
 abh;azobis(2,2’,4,4’,6,6’-hexanitrobiphenyl);2,745;0,686;1,601;2,745;0,0;133;8
 AFX902;AFX902;1,046;3,745;3,651;1,826;3,3;-299;c
 bchmx;cis-1,3,4,6-tetranitrooctahydroimidazo-[4,5-d]imidazole;1,360;2,040;2,720;2,720;0,0;192;3
@@ -171,7 +223,7 @@ CL-20/HTPB (92/8);CL-20/HTPB (92/8);1,832;2,159;2,527;2,526;0,0;412;c
 CL-20/PIB (91/9);CL-20/PIB (91/9);1,835;2,366;2,492;2,542;0,0;381;c
 CL20/SYLGARD (85/15);CL20/SYLGARD (85/15);1,545;2,298;2,365;2,540;5,4;-46;3
 COMP B;COMP B;2,032;2,637;2,177;2,653;0,0;10;c
-COMP C3;composition c3 (as single);1,899;2,829;2,339;2,599;0,0;-14;8, 10 (media)
+COMP C3;composition c3 (as single);1,899;2,829;2,339;2,599;0,0;-14;8, 10 (mean)
 COMP C4;COMP C4;1,818;3,578;2,458;2,508;0,0;33;c
 daaf;3,3′-diamino-4,4′-azoxyfurazan;1,886;1,886;3,771;1,414;0,0;500;35
 DAAF/HMX/VITON (45/50/5);DAAF/HMX/VITON (45/50/5);1,658;2,293;3,048;1,987;3,3;166;c
@@ -364,7 +416,7 @@ tetryl;n-methyl-n-nitro-2,4,6-trinitroaniline;2,438;1,741;1,741;2,786;0,0;28;48
 TKX-50/VITON (95/5);TKX-50/VITON (95/5);0,938;3,312;4,023;1,609;3,3;340;c
 tna;2,4,6-trinitroaniline;2,630;1,753;1,753;2,630;0,0;-78;48
 tnan;2,4,6-trinitroanisole;2,879;2,056;1,234;2,879;0,0;-149;48
-tnb;trinitrobenceno;2,815;1,408;1,408;2,815;0,0;42;48
+tnb;trinitrobenzene;2,815;1,408;1,408;2,815;0,0;42;48
 tneof;tris(2,2,2-trinitroethyl)orthoformate;1,265;1,265;1,627;3,796;0,0;-232;48
 tnetb;trinitroethyltrinitrobutyrate;1,554;1,554;1,554;3,626;0,0;-307;48
 tnm;tetranitromethane;0,510;0,000;2,040;4,081;0,0;45;47
@@ -387,8 +439,8 @@ X-0342;X-0342;2,212;2,268;2,244;2,244;3,8;-186;c
 X-0343;X-0343;2,166;2,286;2,262;2,262;3,8;-177;c
 X-0344;X-0344;2,074;2,322;2,298;2,298;3,8;-157;c
 </script>
-<script type="text/csv" id="datos-medidas">
-acronimo;densidad_g_cm3;D_m_s;P_kbar;referencia;nota
+<script type="text/csv" id="data-measurements">
+acronym;density_g_cm3;D_m_s;P_kbar;reference;note
 abh;1,64;7200;;8;
 abh;1,78;7600;;48;
 AFX902;1,74;8340;290;8;
@@ -399,7 +451,7 @@ BCHMX/PIB (91/9);1,66;8266;;44;
 BCHMX/SYLGARD (85/15);1,58;7858;;3;
 BCHMX/VITON (95/5);1,78;8520;;24;
 BCHMX/VITON (95/5);1,82;8740;;24;
-BCHMX/VITON (97/3);1,79;8650;;3;El 3 % de Viton B de la composición se toma como Viton A en el cálculo
+BCHMX/VITON (97/3);1,79;8650;;3;The 3% of Viton B in the composition is taken as Viton A in the calculation
 btf;1,76;8260;;8;
 btf;1,82;;338;2;
 btf;1,84;;345;2;
@@ -513,7 +565,7 @@ FOX-7/TNT (30/70);1,62;7060;;52;
 FOX-7/TNT (60/40);1,70;7600;;52;
 FOX-7/VITON (95/5);1,85;8400;;35;
 FOX-7/WAX (98.5/1.5);1,76;8335;;1;
-H2O2/H2O (90,5/9,5);1,39;6140;;37;Con H2O(l) en lugar de H2O(g): D KJ = 6482 m/s y D DEoS = 6266 m/s
+H2O2/H2O (90,5/9,5);1,39;6140;;37;With H2O(l) instead of H2O(g): D KJ = 6482 m/s and D DEoS = 6266 m/s
 ha;1,20;7320;;19;
 hac;1,13;7570;166;39;
 HAC/W (60/40);1,09;6270;;39;
@@ -930,8 +982,8 @@ X-0342;1,90;7866;;7;
 X-0343;1,90;7915;;7;
 X-0344;1,89;8046;;7;
 </script>
-<script type="text/csv" id="datos-referencias">
-clave;referencia
+<script type="text/csv" id="data-references">
+key;reference
 1;A. Belaada and W. A. Trzciński, 1,1-Diamino-2,2-dinitroethene (DADNE, FOX-7) – Properties and Formulations (a Review), Cent. Eur. J. Energ. Mater. 2016, 2(13), 527–544.
 2;A. Dolgoborodov, M. Brajnikov, M. Makhov, N. Safronov, V. Kirilenko, Detonation parameters of pressed charges of benzotrifuroxane. Combust. Explos. Shock Waves 2013, 49, 723–730.
 3;A. Elbeih, M. M. Mohamed, T. Wafy, Sensitivity and detonation characteristics of selected nitramines bonded by sylgard binder, Propellants Explos. Pyrotech. 2016, 41(6), 1044–1049.
@@ -1013,9 +1065,9 @@ const DEoS=(()=>{
   }
   function calcular({rho,C,H,N,O,W,HR}){
     const p=productos(C,H,N,O), mwp=dot(p,MWP);
-    if(!(mwp>0))throw new Error('Introduce la composición: al menos un elemento C, H, N u O.');
+    if(!(mwp>0))throw new Error('Enter the composition: at least one of C, H, N or O.');
     const mw=mwp/(1-W/100), q=-(dot(p,HP)*1000/mw-HR);
-    if(!(q>0))throw new Error('El calor de detonación sale negativo o nulo: revisa la composición y ΔH°.');
+    if(!(q>0))throw new Error('The heat of detonation is negative or zero: check the composition and ΔH°.');
     let w=dot(p,COV)/mwp;
     if(H===0&&C!==0&&N!==0&&O!==0)w*=1.07;                           // explosivos sin hidrógeno
     const Do=Math.sqrt(2*q*F*(GAMo**2-1)), Q=F*q, D=Do+w*rho*1000;
@@ -1032,10 +1084,13 @@ const DEoS=(()=>{
 <script id="base">
 /* Lectura, escritura y mezcla de la base de datos. */
 const Base=(()=>{
-  const CE=['acronimo','nombre','C','H','N','O','X_pct','dH_cal_g','referencia'];
-  const CM=['acronimo','densidad_g_cm3','D_m_s','P_kbar','referencia','nota'];
-  const NE=['C','H','N','O','X_pct','dH_cal_g'], NM=['densidad_g_cm3','D_m_s','P_kbar'];
+  const CE=['acronym','name','C','H','N','O','X_pct','dH_cal_g','reference'];
+  const CM=['acronym','density_g_cm3','D_m_s','P_kbar','reference','note'];
+  const NE=['C','H','N','O','X_pct','dH_cal_g'], NM=['density_g_cm3','D_m_s','P_kbar'];
   const CLAVE='deos-datos-v1';
+  // Columnas de la versión en español: se admiten al importar y en lo ya guardado en el navegador
+  const VIEJAS={acronimo:'acronym',nombre:'name',referencia:'reference',densidad_g_cm3:'density_g_cm3',nota:'note',clave:'key'};
+  const alDia=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[VIEJAS[k]||k,v]));
   // Número con coma o punto decimal; null si está vacío, NaN si no es un número
   function num(s){s=String(s??'').trim().replace(/[−–]/,'-');if(s==='')return null;return /^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/.test(s)?+s.replace(',','.'):NaN}
   const txt=n=>n===null||n===undefined?'':String(+n.toPrecision(12)).replace('.',',');
@@ -1049,72 +1104,105 @@ const Base=(()=>{
       else if(x==='\n'){f.push(c);filas.push(f);f=[];c=''}
       else if(x!=='\r')c+=x}
     if(c!==''||f.length){f.push(c);filas.push(f)}
-    const h=(filas.shift()||[]).map(s=>s.trim());
+    const h=(filas.shift()||[]).map(s=>s.trim()).map(k=>VIEJAS[k]||k);
     return {cab:h,filas:filas.filter(r=>r.some(v=>v.trim())).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]??'').trim()])))};
   }
   const cel=s=>/[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
   const escribir=(cols,filas)=>'\uFEFF'+[cols,...filas.map(o=>cols.map(k=>typeof o[k]==='number'||o[k]===null?txt(o[k]):cel(o[k]??'')))].map(r=>r.join(';')).join('\r\n')+'\r\n';
   // Devuelve '' si la fila sirve o el motivo por el que no
   function malE(e){
-    if(!e.acronimo)return 'falta el acrónimo';
-    for(const k of NE)if(!Number.isFinite(e[k]))return 'falta '+k+' o no es un número';
-    if(['C','H','N','O','X_pct'].some(k=>e[k]<0)||e.X_pct>=100||e.C+e.H+e.N+e.O<=0)return 'composición no válida';
+    if(!e.acronym)return 'the acronym is missing';
+    for(const k of NE)if(!Number.isFinite(e[k]))return k+' is missing or not a number';
+    if(['C','H','N','O','X_pct'].some(k=>e[k]<0)||e.X_pct>=100||e.C+e.H+e.N+e.O<=0)return 'invalid composition';
     return '';
   }
   function malM(m){
-    if(!m.acronimo)return 'falta el acrónimo';
-    if(!(m.densidad_g_cm3>0))return 'densidad no válida';
-    if([m.D_m_s,m.P_kbar].some(v=>v!==null&&!(v>0)))return 'D y P deben ser números positivos';
-    if(m.D_m_s===null&&m.P_kbar===null)return 'falta D o P';
+    if(!m.acronym)return 'the acronym is missing';
+    if(!(m.density_g_cm3>0))return 'invalid density';
+    if([m.D_m_s,m.P_kbar].some(v=>v!==null&&!(v>0)))return 'D and P must be positive numbers';
+    if(m.D_m_s===null&&m.P_kbar===null)return 'D or P is missing';
     return '';
   }
   const conv=(o,cols,ns)=>Object.fromEntries(cols.map(k=>[k,ns.includes(k)?num(o[k]):String(o[k]??'').trim()]));
-  const aE=o=>{const e=conv(o,CE,NE);if(e.X_pct===null)e.X_pct=0;if(!e.nombre)e.nombre=e.acronimo;return e};
+  const aE=o=>{const e=conv(o,CE,NE);if(e.X_pct===null)e.X_pct=0;if(!e.name)e.name=e.acronym;return e};
   const aM=o=>conv(o,CM,NM);
   const id=s=>s.trim().toLowerCase();
   const igualE=(a,b)=>NE.every(k=>a[k]===b[k]);
-  const claveM=m=>[id(m.acronimo),m.densidad_g_cm3,m.D_m_s,m.P_kbar,m.referencia].join('|');
-  const bloque=n=>leerCsv(document.getElementById('datos-'+n).textContent.trimStart()).filas;
-  const E0=bloque('explosivos').map(aE), M0=bloque('medidas').map(aM), refs=bloque('referencias');
+  const claveM=m=>[id(m.acronym),m.density_g_cm3,m.D_m_s,m.P_kbar,m.reference].join('|');
+  const bloque=n=>leerCsv(document.getElementById('data-'+n).textContent.trimStart()).filas;
+  const E0=bloque('explosives').map(aE), M0=bloque('measurements').map(aM), refs=bloque('references');
   const S={E:[],M:[],guardado:true};           // datos propios
-  const buscar=a=>[...E0,...S.E].find(e=>id(e.acronimo)===id(a));
+  const buscar=a=>[...E0,...S.E].find(e=>id(e.acronym)===id(a));
   const esMio=x=>S.E.includes(x)||S.M.includes(x);
   function guardar(){try{localStorage.setItem(CLAVE,JSON.stringify({E:S.E,M:S.M}));S.guardado=true}catch(e){S.guardado=false}return S.guardado}
   // Incorpora explosivos y medidas; nunca cambia los de la base publicada
   function mezclar(Es,Ms){
     const r={exp:0,med:0,iguales:0,renombrados:[],malas:[]}, cambio={};
     Es.forEach((e,i)=>{
-      const m=malE(e);if(m){r.malas.push('explosivo «'+(e.acronimo||'fila '+(i+2))+'»: '+m);return}
-      const y=buscar(e.acronimo);
+      const m=malE(e);if(m){r.malas.push('explosive “'+(e.acronym||'row '+(i+2))+'”: '+m);return}
+      const y=buscar(e.acronym);
       if(y&&igualE(y,e)){r.iguales++;return}
-      if(y){let n=2,a;do a=e.acronimo+' ('+n+++')';while(buscar(a)&&!igualE(buscar(a),e));
-        cambio[id(e.acronimo)]=a;r.renombrados.push(a);if(buscar(a)){r.iguales++;return}e={...e,acronimo:a}}
+      if(y){let n=2,a;do a=e.acronym+' ('+n+++')';while(buscar(a)&&!igualE(buscar(a),e));
+        cambio[id(e.acronym)]=a;r.renombrados.push(a);if(buscar(a)){r.iguales++;return}e={...e,acronym:a}}
       S.E.push(e);r.exp++;
     });
     const hay=new Set([...M0,...S.M].map(claveM));
     Ms.forEach((m,i)=>{
-      const x=malM(m);if(x){r.malas.push('medida de «'+(m.acronimo||'fila '+(i+2))+'»: '+x);return}
+      const x=malM(m);if(x){r.malas.push('measurement of “'+(m.acronym||'row '+(i+2))+'”: '+x);return}
       if(hay.has(claveM(m))){r.iguales++;return}
-      if(cambio[id(m.acronimo)])m={...m,acronimo:cambio[id(m.acronimo)]};
-      if(!buscar(m.acronimo)){r.malas.push('medida de «'+m.acronimo+'»: ese explosivo no está en la base');return}
+      if(cambio[id(m.acronym)])m={...m,acronym:cambio[id(m.acronym)]};
+      if(!buscar(m.acronym)){r.malas.push('measurement of “'+m.acronym+'”: that explosive is not in the database');return}
       if(hay.has(claveM(m))){r.iguales++;return}
       hay.add(claveM(m));S.M.push(m);r.med++;
     });
     return r;
   }
   let inicio=null;
-  try{const g=JSON.parse(localStorage.getItem(CLAVE)||'null');if(g)inicio=mezclar((g.E||[]).map(e=>({...e})),(g.M||[]).map(m=>({...m})))}catch(e){S.guardado=false}
+  try{const g=JSON.parse(localStorage.getItem(CLAVE)||'null');if(g)inicio=mezclar((g.E||[]).map(alDia),(g.M||[]).map(alDia))}catch(e){S.guardado=false}
   return {CE,CM,num,txt,leerCsv,escribir,malE,malM,aE,aM,id,igualE,refs,E0,M0,S,buscar,esMio,guardar,mezclar,inicio,
-    explosivos:()=>[...E0,...S.E],medidas:()=>[...M0,...S.M],de:a=>[...M0,...S.M].filter(m=>id(m.acronimo)===id(a))};
+    explosivos:()=>[...E0,...S.E],medidas:()=>[...M0,...S.M],de:a=>[...M0,...S.M].filter(m=>id(m.acronym)===id(a))};
+})();
+</script>
+
+<script id="validacion">
+/* Errores de DEoS frente a las medidas. Sin DOM. Error = modelo / medida − 1. */
+const Validacion=(()=>{
+  const GRUPOS=['CHNO','Hydrogen-free (CNO)','Carbon-free','With other elements (CHNOX)'];
+  const CORTES=[1.2,1.4,1.6,1.8];                                    // g/cm³; cada tramo incluye su límite inferior
+  const TRAMOS=['Below 1.2','1.2 to 1.4','1.4 to 1.6','1.6 to 1.8','1.8 and above'];
+  const grupo=e=>e.X_pct>0?3:e.C===0?2:e.H===0?1:0;
+  const tramo=r=>CORTES.filter(c=>r>=c).length;
+  const error=(calc,med)=>calc/med-1;
+  // Una fila por medida, con lo que calcula DEoS a esa densidad; P en GPa
+  function comparar(medidas,buscar){
+    const filas=[];let sinCalculo=0;
+    for(const m of medidas){
+      const e=buscar(m.acronym);let r;
+      try{r=DEoS.calcular({rho:m.density_g_cm3,C:e.C,H:e.H,N:e.N,O:e.O,W:e.X_pct,HR:e.dH_cal_g})}catch(x){sinCalculo++;continue}
+      const par=(med,calc)=>med===null?null:{med,calc,err:error(calc,med)};
+      filas.push({m,rho:m.density_g_cm3,grupo:grupo(e),tramo:tramo(m.density_g_cm3),D:par(m.D_m_s,r.D),P:par(m.P_kbar===null?null:m.P_kbar/10,r.P)});
+    }
+    return {filas,sinCalculo};
+  }
+  // k: 'D' o 'P'. Devuelve null si no hay datos
+  function resumen(filas,k){
+    const v=filas.map(f=>f[k]).filter(Boolean),n=v.length;if(!n)return null;
+    const media=f=>v.reduce((s,x)=>s+f(x),0)/n, dentro=t=>v.filter(x=>Math.abs(x.err)<=t).length/n;
+    return {n,medio:media(x=>x.err),absoluto:media(x=>Math.abs(x.err)),rms:Math.sqrt(media(x=>x.err**2)),
+      rmse:Math.sqrt(media(x=>(x.calc-x.med)**2)),en5:dentro(.05),en10:dentro(.1)};
+  }
+  const mayores=(filas,k,n)=>filas.filter(f=>f[k]).sort((a,b)=>Math.abs(b[k].err)-Math.abs(a[k].err)).slice(0,n);
+  return {GRUPOS,TRAMOS,grupo,tramo,comparar,resumen,mayores};
 })();
 </script>
 
 <script id="interfaz">
 const $=i=>document.getElementById(i), {num,txt,id}=Base;
+const ver=n=>txt(n).replace(',','.');          // en pantalla, punto decimal; txt es para los CSV
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fx=(n,d)=>n.toFixed(d).replace('.',',').replace('-','−');
+const fx=(n,d)=>n.toFixed(d).replace('-','−');
 const CAMPOS=['rho','C','H','N','O','W','HR'];
-const TIPOS=['con otros elementos','1 · oxígeno suficiente para H₂O y CO₂','2 · oxígeno para CO₂ y algo de carbono libre','3 · más carbono libre que CO₂','4 · sin oxígeno para CO₂, C ≥ O','5 · sin oxígeno para CO₂, C < O'];
+const TIPOS=['with other elements','1 · enough oxygen for H₂O and CO₂','2 · oxygen for CO₂, with some free carbon','3 · more free carbon than CO₂','4 · no oxygen left for CO₂, C ≥ O','5 · no oxygen left for CO₂, C < O'];
 let R=null, ent=null;
 
 function leer(){
@@ -1131,26 +1219,26 @@ function vinculado(){
 }
 function calcular(){
   const {v,malos}=leer(), av=$('aviso');R=null;ent=null;av.className='aviso';av.textContent='';
-  const NOM={rho:'densidad',W:'otros elementos',HR:'ΔH°'};
+  const NOM={rho:'density',W:'other elements',HR:'ΔH°'};
   const comp=malos.filter(k=>k!=='rho');
   if(!comp.length)ent=v;
-  if(malos.length){av.textContent='Falta o no es válido: '+malos.map(k=>NOM[k]||k).join(', ')+'.'}
+  if(malos.length){av.textContent='Missing or not valid: '+malos.map(k=>NOM[k]||k).join(', ')+'.'}
   else try{
     R=DEoS.calcular(v);
     const a=[];
-    if(v.rho<=1)a.push('El modelo está pensado para densidades mayores que 1 g/cm³.');
-    if(v.W>=10)a.push('El modelo está pensado para menos de un 10 % de otros elementos.');
-    if(a.length)av.textContent='Aviso: '+a.join(' ');
+    if(v.rho<=1)a.push('The model is intended for densities above 1 g/cm³.');
+    if(v.W>=10)a.push('The model is intended for less than 10% of other elements.');
+    if(a.length)av.textContent='Warning: '+a.join(' ');
   }catch(e){av.textContent=e.message;av.className='aviso err'}
   $('kD').textContent=R?fx(R.D,0):'—';$('kP').textContent=R?fx(R.P,1):'—';$('kPk').textContent=R?'GPa ('+fx(R.P*10,0)+' kbar)':'GPa';
   $('kQ').textContent=R?fx(R.q,0):'—';$('kG').textContent=R?fx(R.g,2):'—';$('bCsv').disabled=!R;
-  const pr=['H₂O','CO₂','C (sólido)','O₂','H₂','N₂'];
-  $('otros').innerHTML=R?[['Masa molar correspondiente a los moles introducidos',fx(R.mw,2)+' g'],['Dₒ, velocidad extrapolada a densidad nula',fx(R.Do,0)+' m/s'],['w, pendiente de D con la densidad',fx(R.w,3)+' (m/s)/(kg/m³)'],['Densidad en el estado CJ',fx(R.rocj/1000,3)+' g/cm³'],['Parámetro de Jones, α',fx(R.alfa,3)],['Parámetro de Grüneisen, Γ',fx(R.grun,3)],['Tipo de explosivo',TIPOS[R.tipo]],...pr.map((n,i)=>['Productos: '+n,fx(R.productos[i],3)+' mol'])].map(([a,b])=>`<tr><td class="t">${a}</td><td>${b}</td></tr>`).join(''):'';
+  const pr=['H₂O','CO₂','C (solid)','O₂','H₂','N₂'];
+  $('otros').innerHTML=R?[['Mass of the moles entered',fx(R.mw,2)+' g'],['Dₒ, velocity extrapolated to zero density',fx(R.Do,0)+' m/s'],['w, slope of D with density',fx(R.w,3)+' (m/s)/(kg/m³)'],['Density at the CJ state',fx(R.rocj/1000,3)+' g/cm³'],['Jones parameter, α',fx(R.alfa,3)],['Grüneisen parameter, Γ',fx(R.grun,3)],['Type of explosive',TIPOS[R.tipo]],...pr.map((n,i)=>['Products: '+n,fx(R.productos[i],3)+' mol'])].map(([a,b])=>`<tr><td class="t">${a}</td><td>${b}</td></tr>`).join(''):'';
   pintarComparacion();estadoGuardar();
 }
 
 /* Gráficos: una serie del modelo y las medidas de la base */
-const SIM={modelo:'<path d="M0 7h18" stroke="var(--modelo)" stroke-width="2"/>',medida:'<circle cx="9" cy="7" r="4.5" fill="var(--medida)"/>',mia:'<path d="M9 1l6 6-6 6-6-6z" fill="var(--mia)"/>'};
+const SIM={modelo:'<path d="M0 7h18" stroke="var(--modelo)" stroke-width="2"/>',medida:'<circle cx="9" cy="7" r="4.5" fill="var(--medida)"/>',mia:'<path d="M9 1l6 6-6 6-6-6z" fill="var(--mia)"/>',recta:'<path d="M0 14L18 0" stroke="var(--modelo)" stroke-width="2"/>',banda:'<path d="M0 1h18v12H0z" fill="var(--modelo)" fill-opacity=".2"/>'};
 function pasos(a,b,n){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,5,10].find(k=>k*p>=r)*p,o=[];for(let x=Math.ceil(a/s-1e-9)*s;x<=b+s*1e-6;x+=s)o.push(+x.toPrecision(10));return o}
 function grafico(cont,f,puntos,dec,ud){
   cont.innerHTML='';if(!ent)return;
@@ -1162,14 +1250,14 @@ function grafico(cont,f,puntos,dec,ud){
   const ys=[...cur.map(c=>c[1]),...puntos.map(p=>p.y)],lo=Math.min(...ys),hi=Math.max(...ys),ho=(hi-lo)*.05,y0=Math.max(0,lo-ho),y1=hi+ho;
   const X=x=>mi+(x-x0)/(x1-x0)*(an-mi-md),Y=y=>al-mb-(y-y0)/(y1-y0)*(al-ms-mb);
   let s='';
-  for(const t of pasos(y0,y1,5))s+=`<path d="M${mi} ${Y(t)}H${an-md}" stroke="var(--grid)"/><text x="${mi-8}" y="${Y(t)+4}" text-anchor="end">${txt(t)}</text>`;
-  for(const t of pasos(x0,x1,an<420?4:6))s+=`<text x="${X(t)}" y="${al-8}" text-anchor="middle">${txt(t)}</text>`;
+  for(const t of pasos(y0,y1,5))s+=`<path d="M${mi} ${Y(t)}H${an-md}" stroke="var(--grid)"/><text x="${mi-8}" y="${Y(t)+4}" text-anchor="end">${ver(t)}</text>`;
+  for(const t of pasos(x0,x1,an<420?4:6))s+=`<text x="${X(t)}" y="${al-8}" text-anchor="middle">${ver(t)}</text>`;
   s+=`<path d="M${mi} ${al-mb}H${an-md}" stroke="var(--line)"/>`;
   if(R)s+=`<path d="M${X(ent.rho)} ${ms}V${al-mb}" stroke="var(--mute)" stroke-dasharray="4 4"/>`;
   s+=`<path d="${cur.map((c,i)=>(i?'L':'M')+X(c[0]).toFixed(1)+' '+Y(c[1]).toFixed(1)).join('')}" fill="none" stroke="var(--modelo)" stroke-width="2"/>`;
   for(const p of puntos){const x=X(p.x),y=Y(p.y);s+=p.mia?`<path class="pt" d="M${x} ${y-7}l7 7-7 7-7-7z" fill="var(--mia)" stroke="var(--bg)" stroke-width="2"/>`:`<circle class="pt" cx="${x}" cy="${y}" r="5.5" fill="var(--medida)" stroke="var(--bg)" stroke-width="2"/>`}
   if(R)s+=`<circle cx="${X(ent.rho)}" cy="${Y(f(R))}" r="4.5" fill="var(--bg)" stroke="var(--modelo)" stroke-width="2.5"/>`;
-  cont.innerHTML=`<svg width="${an}" height="${al}" viewBox="0 0 ${an} ${al}" role="img" aria-label="${ud[1]} frente a densidad: curva del modelo y ${puntos.length} medidas">${s}<g class="cur"></g></svg><div class="tip" hidden></div>`;
+  cont.innerHTML=`<svg width="${an}" height="${al}" viewBox="0 0 ${an} ${al}" role="img" aria-label="${ud[1]} against density: model curve and ${puntos.length} measurements">${s}<g class="cur"></g></svg><div class="tip" hidden></div>`;
   const svg=cont.firstChild,tip=cont.lastChild,cu=svg.querySelector('.cur');
   const fuera=()=>{tip.hidden=true;cu.innerHTML=''};
   svg.onpointerleave=fuera;
@@ -1179,105 +1267,194 @@ function grafico(cont,f,puntos,dec,ud){
     let m=null,d=16;for(const p of puntos){const e=Math.hypot(X(p.x)-px,Y(p.y)-py);if(e<d){d=e;m=p}}
     const x=m?m.x:x0+(px-mi)/(an-mi-md)*(x1-x0),y=m?m.y:g(x);
     cu.innerHTML=`<path d="M${X(x)} ${ms}V${al-mb}" stroke="var(--mute)"/><circle cx="${X(x)}" cy="${Y(y)}" r="${m?9:4}" fill="${m?'none':'var(--modelo)'}" stroke="var(--ink)" stroke-width="${m?2:0}"/>`;
-    tip.innerHTML=(m?(m.mia?'Medida tuya':'Medida')+(m.ref?' · ref. '+esc(m.ref):''):'Modelo')+`<br>${fx(x,2)} g/cm³ · <b>${fx(y,dec)} ${ud[0]}</b>`+(m?`<br>Modelo: ${fx(g(x),dec)} ${ud[0]}`:'');
+    tip.innerHTML=(m?(m.mia?'Your measurement':'Measurement')+(m.ref?' · ref. '+esc(m.ref):''):'Model')+`<br>${fx(x,2)} g/cm³ · <b>${fx(y,dec)} ${ud[0]}</b>`+(m?`<br>Model: ${fx(g(x),dec)} ${ud[0]}`:'');
     tip.hidden=false;const tw=tip.offsetWidth,izq=X(x)/k;tip.style.left=Math.max(0,izq+14+tw>b.width?izq-14-tw:izq+14)+'px';tip.style.top=Math.max(0,Y(y)/k-tip.offsetHeight-10)+'px';
   };
 }
+// Entradas [símbolo, texto, visible]
+const leyenda=L=>L.filter(x=>x[2]).map(x=>`<span><svg viewBox="0 0 18 14" aria-hidden="true">${SIM[x[0]]}</svg>${x[1]}</span>`).join('');
 let ultimas=[];
 function pintarComparacion(){
-  const e=vinculado(),ms=e?Base.de(e.acronimo).slice().sort((a,b)=>a.densidad_g_cm3-b.densidad_g_cm3):[];ultimas=ms;
-  $('hComp').textContent='Modelo y medidas'+(e?': '+e.acronimo:'');
-  $('tComp').textContent=e?(ms.length?ms.length+(ms.length===1?' medida':' medidas')+' en la base de datos.':'Este explosivo aún no tiene medidas en la base de datos.')
-    :Base.buscar($('acr').value)?'Has cambiado la composición de este explosivo, así que no se muestran sus medidas.':'Carga un explosivo de la base, o guarda el tuyo, para ver y añadir medidas.';
+  const e=vinculado(),ms=e?Base.de(e.acronym).slice().sort((a,b)=>a.density_g_cm3-b.density_g_cm3):[];ultimas=ms;
+  $('hComp').textContent='Model and measurements'+(e?': '+e.acronym:'');
+  $('tComp').textContent=e?(ms.length?ms.length+(ms.length===1?' measurement':' measurements')+' in the database.':'This explosive has no measurements in the database yet.')
+    :Base.buscar($('acr').value)?'You have changed the composition of this explosive, so its measurements are not shown.':'Load an explosive from the database, or save your own, to see and add measurements.';
   $('zMed').hidden=!e;
   const hayB=ms.some(m=>!Base.esMio(m)),hayM=ms.some(Base.esMio);
-  $('ley').innerHTML=[['modelo','Modelo DEoS',1],['medida','Medidas de la base',hayB],['mia','Medidas tuyas',hayM]].filter(x=>x[2]).map(x=>`<span><svg viewBox="0 0 18 14" aria-hidden="true">${SIM[x[0]]}</svg>${x[1]}</span>`).join('');
-  const pt=(k,f)=>ms.filter(m=>m[k]!==null).map(m=>({x:m.densidad_g_cm3,y:m[k]*f,mia:Base.esMio(m),ref:m.referencia}));
-  grafico($('gD'),r=>r.D,pt('D_m_s',1),0,['m/s','Velocidad de detonación']);
-  grafico($('gP'),r=>r.P,pt('P_kbar',.1),1,['GPa','Presión de detonación']);
-  const er=(a,b)=>a===null?'—':(b>a?'+':'')+fx((b/a-1)*100,1)+' %';
-  $('tMed').innerHTML=ms.map((m,i)=>{let r=null;try{r=DEoS.calcular({...ent,rho:m.densidad_g_cm3})}catch(x){}
-    return `<tr><td>${txt(m.densidad_g_cm3)}</td><td>${m.D_m_s===null?'—':fx(m.D_m_s,0)}</td><td>${r?fx(r.D,0):'—'}</td><td>${r?er(m.D_m_s,r.D):'—'}</td><td>${m.P_kbar===null?'—':fx(m.P_kbar/10,1)}</td><td>${r?fx(r.P,1):'—'}</td><td>${r?er(m.P_kbar,r.P*10):'—'}</td><td class="t" title="${esc(refTexto(m.referencia))}">${esc(m.referencia)}${m.nota?' · '+esc(m.nota):''}</td><td>${Base.esMio(m)?`<button class="mini" type="button" data-bm="${i}">Borrar</button>`:''}</td></tr>`}).join('');
+  $('ley').innerHTML=leyenda([['modelo','DEoS model',1],['medida','Database measurements',hayB],['mia','Your measurements',hayM]]);
+  const pt=(k,f)=>ms.filter(m=>m[k]!==null).map(m=>({x:m.density_g_cm3,y:m[k]*f,mia:Base.esMio(m),ref:m.reference}));
+  grafico($('gD'),r=>r.D,pt('D_m_s',1),0,['m/s','Detonation velocity']);
+  grafico($('gP'),r=>r.P,pt('P_kbar',.1),1,['GPa','Detonation pressure']);
+  const er=(a,b)=>a===null?'—':(b>a?'+':'')+fx((b/a-1)*100,1)+'%';
+  $('tMed').innerHTML=ms.map((m,i)=>{let r=null;try{r=DEoS.calcular({...ent,rho:m.density_g_cm3})}catch(x){}
+    return `<tr><td>${ver(m.density_g_cm3)}</td><td>${m.D_m_s===null?'—':fx(m.D_m_s,0)}</td><td>${r?fx(r.D,0):'—'}</td><td>${r?er(m.D_m_s,r.D):'—'}</td><td>${m.P_kbar===null?'—':fx(m.P_kbar/10,1)}</td><td>${r?fx(r.P,1):'—'}</td><td>${r?er(m.P_kbar,r.P*10):'—'}</td><td class="t" title="${esc(refTexto(m.reference))}">${esc(m.reference)}${m.note?' · '+esc(m.note):''}</td><td>${Base.esMio(m)?`<button class="mini" type="button" data-bm="${i}">Delete</button>`:''}</td></tr>`}).join('');
 }
-const refTexto=k=>k.split(/[ ,()]+/).map(x=>Base.refs.find(r=>r.clave===x)?.referencia).filter(Boolean).join(' / ');
+const refTexto=k=>k.split(/[ ,()]+/).map(x=>Base.refs.find(r=>r.key===x)?.reference).filter(Boolean).join(' / ');
 
 function cargar(e){
-  $('acr').value=e.acronimo;for(const [k,c] of [['C','C'],['H','H'],['N','N'],['O','O'],['W','X_pct'],['HR','dH_cal_g']])$(k).value=txt(e[c]);
-  const ms=Base.de(e.acronimo);if(ms.length)$('rho').value=txt(Math.max(...ms.map(m=>m.densidad_g_cm3)));
-  const mio=Base.esMio(e);$('nomLargo').value=mio&&e.nombre!==e.acronimo?e.nombre:'';$('refExp').value=mio?e.referencia:'';
+  $('acr').value=e.acronym;for(const [k,c] of [['C','C'],['H','H'],['N','N'],['O','O'],['W','X_pct'],['HR','dH_cal_g']])$(k).value=ver(e[c]);
+  const ms=Base.de(e.acronym);if(ms.length)$('rho').value=ver(Math.max(...ms.map(m=>m.density_g_cm3)));
+  const mio=Base.esMio(e);$('nomLargo').value=mio&&e.name!==e.acronym?e.name:'';$('refExp').value=mio?e.reference:'';
   for(const k of ['mR','mD','mP','mF'])$(k).value='';
-  $('mExp').textContent='';$('mMed').textContent='Basta con D o con P.';calcular();
+  $('mExp').textContent='';$('mMed').textContent='D or P is enough.';calcular();
 }
 function estadoGuardar(){
   const b=$('bExp'),a=$('acr').value.trim(),y=a&&Base.buscar(a),base=y&&!Base.esMio(y);
-  b.textContent=y&&!base?'Actualizar explosivo':'Añadir explosivo';b.disabled=!a||!ent||!!base;
-  $('mExp').textContent=!a?'Escribe un nombre o acrónimo.':!ent?'Completa la composición y ΔH°.':base?(vinculado()?'Ya está en la base de datos.':'Ese acrónimo ya existe en la base: usa otro nombre.'):'';
+  b.textContent=y&&!base?'Update explosive':'Add explosive';b.disabled=!a||!ent||!!base;
+  $('mExp').textContent=!a?'Enter a name or acronym.':!ent?'Complete the composition and ΔH°.':base?(vinculado()?'Already in the database.':'That acronym is already in the database: use another name.'):'';
 }
-const avisoGuardado=()=>Base.S.guardado?'Guardado en este navegador.':'Añadido, pero este navegador no permite guardarlo: descarga los CSV antes de cerrar.';
+const avisoGuardado=()=>Base.S.guardado?'Saved in this browser.':'Added, but this browser does not allow saving it: download the CSV files before closing.';
 function pintarBase(){
   const q=id($('filtro').value),solo=$('solo').value,cuenta={};
-  for(const m of Base.medidas())cuenta[id(m.acronimo)]=(cuenta[id(m.acronimo)]||0)+1;
-  const mias=new Set(Base.S.M.map(m=>id(m.acronimo)));
-  const T=Base.explosivos(),L=T.filter(e=>(!q||id(e.acronimo).includes(q)||id(e.nombre).includes(q))&&(!solo||Base.esMio(e)||mias.has(id(e.acronimo))));
-  $('tBase').textContent=`${Base.E0.length} explosivos y ${Base.M0.length} medidas publicados con el modelo. Tuyos: ${Base.S.E.length} explosivos y ${Base.S.M.length} medidas.`+(L.length<T.length?` Se muestran ${L.length}.`:'');
-  $('tExp').innerHTML=L.map(e=>{const mio=Base.esMio(e),a=esc(e.acronimo);return `<tr><td class="t acr">${a}${mio?'<span class="chip">mío</span>':''}</td><td><button class="mini" type="button" data-usar="${a}" aria-label="Usar ${a}">Usar</button>${mio?` <button class="mini" type="button" data-be="${a}">Borrar</button>`:''}</td><td class="nom t">${e.nombre===e.acronimo?'':esc(e.nombre)}</td>${['C','H','N','O'].map(k=>`<td>${txt(e[k])}</td>`).join('')}<td>${txt(e.X_pct)}</td><td>${txt(e.dH_cal_g)}</td><td>${cuenta[id(e.acronimo)]||0}</td><td title="${esc(refTexto(e.referencia))}">${esc(e.referencia)}</td></tr>`}).join('')||'<tr><td class="t" colspan="11">Ningún explosivo coincide.</td></tr>';
-  $('lista').innerHTML=T.map(e=>`<option value="${esc(e.acronimo)}">${e.nombre===e.acronimo?'':esc(e.nombre)}</option>`).join('');
+  for(const m of Base.medidas())cuenta[id(m.acronym)]=(cuenta[id(m.acronym)]||0)+1;
+  const mias=new Set(Base.S.M.map(m=>id(m.acronym)));
+  const T=Base.explosivos(),L=T.filter(e=>(!q||id(e.acronym).includes(q)||id(e.name).includes(q))&&(!solo||Base.esMio(e)||mias.has(id(e.acronym))));
+  $('tBase').textContent=`${Base.E0.length} explosives and ${Base.M0.length} measurements published with the model. Yours: explosives, ${Base.S.E.length}; measurements, ${Base.S.M.length}.`+(L.length<T.length?` Showing ${L.length}.`:'');
+  $('tExp').innerHTML=L.map(e=>{const mio=Base.esMio(e),a=esc(e.acronym);return `<tr><td class="t acr">${a}${mio?'<span class="chip">mine</span>':''}</td><td><button class="mini" type="button" data-usar="${a}" aria-label="Use ${a}">Use</button>${mio?` <button class="mini" type="button" data-be="${a}">Delete</button>`:''}</td><td class="nom t">${e.name===e.acronym?'':esc(e.name)}</td>${['C','H','N','O'].map(k=>`<td>${ver(e[k])}</td>`).join('')}<td>${ver(e.X_pct)}</td><td>${ver(e.dH_cal_g)}</td><td>${cuenta[id(e.acronym)]||0}</td><td title="${esc(refTexto(e.reference))}">${esc(e.reference)}</td></tr>`}).join('')||'<tr><td class="t" colspan="11">No explosive matches.</td></tr>';
+  $('lista').innerHTML=T.map(e=>`<option value="${esc(e.acronym)}">${e.name===e.acronym?'':esc(e.name)}</option>`).join('');
 }
 function bajar(nombre,texto){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'text/csv;charset=utf-8'}));a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 // Borrado en dos pulsaciones, sin diálogos
-function confirmar(b,hacer){if(b.dataset.seguro){hacer();return}b.dataset.seguro=1;b.textContent='¿Borrar?';setTimeout(()=>{if(b.isConnected){delete b.dataset.seguro;b.textContent='Borrar'}},4000)}
-function refrescar(){pintarBase();calcular()}
+function confirmar(b,hacer){if(b.dataset.seguro){hacer();return}b.dataset.seguro=1;b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){delete b.dataset.seguro;b.textContent='Delete'}},4000)}
+function refrescar(){pintarBase();calcular();if(!$('pValidation').hidden)pintarValidacion()}
 
 for(const k of ['acr',...CAMPOS])$(k).addEventListener('input',calcular);
 $('buscar').addEventListener('input',ev=>{const e=ev.target.value.trim()&&Base.buscar(ev.target.value);if(e)cargar(e)});
 $('buscar').addEventListener('change',ev=>{const e=Base.buscar(ev.target.value);if(e)ev.target.value=''});
 $('filtro').oninput=$('solo').onchange=pintarBase;
 $('bExp').onclick=()=>{
-  const a=$('acr').value.trim(),e={acronimo:a,nombre:$('nomLargo').value.trim()||a,C:ent.C,H:ent.H,N:ent.N,O:ent.O,X_pct:ent.W,dH_cal_g:ent.HR,referencia:$('refExp').value.trim()};
-  const mal=Base.malE(e);if(mal){$('mExp').textContent='No se puede guardar: '+mal+'.';return}
-  const y=Base.S.E.findIndex(x=>id(x.acronimo)===id(a));if(y>=0)Base.S.E[y]=e;else Base.S.E.push(e);
+  const a=$('acr').value.trim(),e={acronym:a,name:$('nomLargo').value.trim()||a,C:ent.C,H:ent.H,N:ent.N,O:ent.O,X_pct:ent.W,dH_cal_g:ent.HR,reference:$('refExp').value.trim()};
+  const mal=Base.malE(e);if(mal){$('mExp').textContent='Cannot be saved: '+mal+'.';return}
+  const y=Base.S.E.findIndex(x=>id(x.acronym)===id(a));if(y>=0)Base.S.E[y]=e;else Base.S.E.push(e);
   Base.guardar();refrescar();$('mExp').textContent=avisoGuardado();
 };
 $('bMed').onclick=()=>{
   const e=vinculado(),p=num($('mP').value);if(!e)return;
-  const m={acronimo:e.acronimo,densidad_g_cm3:num($('mR').value),D_m_s:num($('mD').value),P_kbar:p===null?null:+(p*10).toPrecision(10),referencia:$('mF').value.trim(),nota:''};
+  const m={acronym:e.acronym,density_g_cm3:num($('mR').value),D_m_s:num($('mD').value),P_kbar:p===null?null:+(p*10).toPrecision(10),reference:$('mF').value.trim(),note:''};
   const r=Base.mezclar([],[m]);
-  if(!r.med){$('mMed').textContent=r.iguales?'Esa medida ya está en la base.':'No se puede añadir: '+Base.malM(m)+'.';return}
+  if(!r.med){$('mMed').textContent=r.iguales?'That measurement is already in the database.':'Cannot be added: '+Base.malM(m)+'.';return}
   Base.guardar();refrescar();for(const k of ['mR','mD','mP'])$(k).value='';$('mMed').textContent=avisoGuardado();
 };
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;
-  if(b.dataset.usar!==undefined){cargar(Base.buscar(b.dataset.usar));scrollTo({top:0});$('rho').focus({preventScroll:true})}
+  if(b.dataset.usar!==undefined){cargar(Base.buscar(b.dataset.usar));if(b.dataset.rho){$('rho').value=b.dataset.rho;calcular()}abrir('Calculator');scrollTo({top:0});$('rho').focus({preventScroll:true})}
   if(b.dataset.bm!==undefined)confirmar(b,()=>{const m=ultimas[+b.dataset.bm];Base.S.M=Base.S.M.filter(x=>x!==m);Base.guardar();refrescar()});
-  if(b.dataset.be!==undefined)confirmar(b,()=>{const a=id(b.dataset.be);Base.S.E=Base.S.E.filter(x=>id(x.acronimo)!==a);Base.S.M=Base.S.M.filter(x=>id(x.acronimo)!==a);Base.guardar();refrescar()});
+  if(b.dataset.be!==undefined)confirmar(b,()=>{const a=id(b.dataset.be);Base.S.E=Base.S.E.filter(x=>id(x.acronym)!==a);Base.S.M=Base.S.M.filter(x=>id(x.acronym)!==a);Base.guardar();refrescar()});
 });
 $('bCsv').onclick=()=>{
-  const cab=['nombre','densidad_g_cm3','C','H','N','O','X_pct','dH_cal_g','masa_g','tipo','D_m_s','P_GPa','Q_cal_g','gamma_CJ','Jones_alfa','Gruneisen','Do_m_s','w'];
-  const n=$('acr').value.trim()||'explosivo',r=k=>+k.toFixed(4);
-  bajar('DEoS_'+n.replace(/[^\p{L}\p{N}._-]+/gu,'-')+'_'+txt(ent.rho).replace(',','.')+'.csv',Base.escribir(cab,[{nombre:n,densidad_g_cm3:ent.rho,C:ent.C,H:ent.H,N:ent.N,O:ent.O,X_pct:ent.W,dH_cal_g:ent.HR,masa_g:r(R.mw),tipo:R.tipo,D_m_s:r(R.D),P_GPa:r(R.P),Q_cal_g:r(R.q),gamma_CJ:r(R.g),Jones_alfa:r(R.alfa),Gruneisen:r(R.grun),Do_m_s:r(R.Do),w:r(R.w)}]));
+  const cab=['name','density_g_cm3','C','H','N','O','X_pct','dH_cal_g','mass_g','type','D_m_s','P_GPa','Q_cal_g','gamma_CJ','Jones_alpha','Gruneisen','Do_m_s','w'];
+  const n=$('acr').value.trim()||'explosive',r=k=>+k.toFixed(4);
+  bajar('DEoS_'+n.replace(/[^\p{L}\p{N}._-]+/gu,'-')+'_'+ver(ent.rho)+'.csv',Base.escribir(cab,[{name:n,density_g_cm3:ent.rho,C:ent.C,H:ent.H,N:ent.N,O:ent.O,X_pct:ent.W,dH_cal_g:ent.HR,mass_g:r(R.mw),type:R.tipo,D_m_s:r(R.D),P_GPa:r(R.P),Q_cal_g:r(R.q),gamma_CJ:r(R.g),Jones_alpha:r(R.alfa),Gruneisen:r(R.grun),Do_m_s:r(R.Do),w:r(R.w)}]));
 };
-$('bDE').onclick=()=>bajar('explosivos.csv',Base.escribir(Base.CE,Base.explosivos()));
-$('bDM').onclick=()=>bajar('medidas.csv',Base.escribir(Base.CM,Base.medidas()));
+$('bDE').onclick=()=>bajar('explosives.csv',Base.escribir(Base.CE,Base.explosivos()));
+$('bDM').onclick=()=>bajar('measurements.csv',Base.escribir(Base.CM,Base.medidas()));
 $('bImp').onclick=()=>$('fImp').click();
 $('fImp').onchange=async ev=>{
   const Es=[],Ms=[],raros=[];
   for(const f of ev.target.files){
     const buf=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){t=new TextDecoder('windows-1252').decode(buf)}
     const {cab,filas}=Base.leerCsv(t);
-    if(cab.includes('acronimo')&&cab.includes('dH_cal_g'))Es.push(...filas.map(Base.aE));
-    else if(cab.includes('acronimo')&&cab.includes('densidad_g_cm3'))Ms.push(...filas.map(Base.aM));
+    if(cab.includes('acronym')&&cab.includes('dH_cal_g'))Es.push(...filas.map(Base.aE));
+    else if(cab.includes('acronym')&&cab.includes('density_g_cm3'))Ms.push(...filas.map(Base.aM));
     else raros.push(f.name);
   }
   ev.target.value='';const r=Base.mezclar(Es,Ms);Base.guardar();refrescar();
-  $('mImp').textContent=`Importados ${r.exp} explosivos y ${r.med} medidas nuevos; ${r.iguales} filas ya estaban.`
-    +(r.renombrados.length?' Ya existían con otra composición y se han guardado como: '+r.renombrados.join(', ')+'.':'')
-    +(r.malas.length?` ${r.malas.length} filas descartadas: `+r.malas.slice(0,5).join('; ')+(r.malas.length>5?'…':'.'):'')
-    +(raros.length?' No reconozco las columnas de '+raros.join(', ')+'.':'')
-    +(Base.S.guardado?'':' Este navegador no permite guardarlos: descarga los CSV antes de cerrar.');
+  $('mImp').textContent=`Imported: explosives, ${r.exp}; measurements, ${r.med}. Rows already present: ${r.iguales}.`
+    +(r.renombrados.length?' Already present with a different composition, so saved as: '+r.renombrados.join(', ')+'.':'')
+    +(r.malas.length?` Rows rejected (${r.malas.length}): `+r.malas.slice(0,5).join('; ')+(r.malas.length>5?'…':'.'):'')
+    +(raros.length?' Unknown columns in '+raros.join(', ')+'.':'')
+    +(Base.S.guardado?'':' This browser does not allow saving them: download the CSV files before closing.');
 };
-$('tRef').innerHTML=Base.refs.map(r=>`<tr><td>${esc(r.clave)}</td><td class="t" style="white-space:normal">${esc(r.clave==='c'?'Valor calculado a partir de los componentes de la mezcla':r.referencia)}</td></tr>`).join('');
-let anchoPrevio=0;new ResizeObserver(()=>{const w=$('gD').clientWidth;if(w!==anchoPrevio){anchoPrevio=w;pintarComparacion()}}).observe($('gD'));
-pintarBase();cargar(Base.buscar('PBX9502'));
+$('tRef').innerHTML=Base.refs.map(r=>`<tr><td>${esc(r.key)}</td><td class="t" style="white-space:normal">${esc(r.key==='c'?'Value calculated from the components of the mixture':r.reference)}</td></tr>`).join('');
+/* Pestaña Validation */
+let vFilas=[];
+const por=(x,d)=>(x>0?'+':'')+fx(x*100,d)+'%';
+// Fracción en %, sin redondear a 100 si falta alguna medida ni a 0 si hay alguna
+const frac=x=>{const r=Math.round(x*100);return r===100&&x<1?'>99%':r===0&&x>0?'<1%':r+'%'};
+const celdas=(s,k)=>s?`<td>${s.n}</td><td>${por(s.medio,1)}</td><td>${fx(s.absoluto*100,1)}%</td><td>${fx(s.rms*100,1)}%</td><td>${k==='D'?fx(s.rmse,0)+' m/s':fx(s.rmse,1)+' GPa'}</td><td>${frac(s.en5)}</td><td>${frac(s.en10)}</td>`:'<td>0</td>'+'<td>—</td>'.repeat(6);
+const cabStats=t=>`<tr><th class="t">${t}</th><th>Data</th><th>Mean error</th><th>Mean absolute error</th><th>RMS error</th><th>RMSE</th><th>Within ±5%</th><th>Within ±10%</th></tr>`;
+function pintarValidacion(){
+  const solo=$('vSolo').value,ms=Base.medidas().filter(m=>!solo||Base.esMio(m)===(solo==='mio'));
+  const {filas,sinCalculo}=Validacion.comparar(ms,Base.buscar);vFilas=filas;
+  $('vEstado').textContent=(ms.length?`${ms.length} ${ms.length===1?'measurement':'measurements'}.`:solo==='mio'?'You have not added any measurements yet.':'No measurements.')+(sinCalculo?` DEoS gives no result for ${sinCalculo}.`:'');
+  $('bVal').disabled=!filas.length;
+  $('vCab').innerHTML=cabStats('Quantity');
+  $('vTotal').innerHTML=[['D','Detonation velocity, D'],['P','Detonation pressure, P']].map(([k,t])=>`<tr><td class="t">${t}</td>${celdas(Validacion.resumen(filas,k),k)}</tr>`).join('');
+  for(const k of ['D','P']){
+    $('vCab'+k).innerHTML=cabStats('Group');
+    const parte=(t,nombres,c)=>`<tr><th class="t" colspan="8">${t}</th></tr>`+nombres.map((n,i)=>`<tr><td class="t">${n}</td>${celdas(Validacion.resumen(filas.filter(f=>f[c]===i),k),k)}</tr>`).join('');
+    $('vGr'+k).innerHTML=parte('By composition',Validacion.GRUPOS,'grupo')+parte('By density (g/cm³)',Validacion.TRAMOS,'tramo');
+    const d=k==='D'?0:1;
+    $('vMax'+k).innerHTML=Validacion.mayores(filas,k,10).map(f=>`<tr><td class="t acr">${esc(f.m.acronym)}${Base.esMio(f.m)?'<span class="chip">mine</span>':''}</td><td>${ver(f.rho)}</td><td>${fx(f[k].med,d)}</td><td>${fx(f[k].calc,d)}</td><td>${por(f[k].err,1)}</td><td class="t" title="${esc(refTexto(f.m.reference))}">${esc(f.m.reference)}</td><td><button class="mini" type="button" data-usar="${esc(f.m.acronym)}" data-rho="${f.rho}" aria-label="Open ${esc(f.m.acronym)} at ${ver(f.rho)} g/cm³">Open</button></td></tr>`).join('')||'<tr><td class="t" colspan="7">No data.</td></tr>';
+  }
+  for(const c of document.querySelectorAll('.cabMax'))c.innerHTML='<tr><th class="t">Acronym</th><th>Density</th><th>Measured</th><th>DEoS</th><th>Error</th><th class="t">Ref.</th><th></th></tr>';
+  const hayM=ms.some(Base.esMio),hayB=ms.some(m=>!Base.esMio(m));
+  $('vLey').innerHTML=leyenda([['medida','Database measurements',hayB],['mia','Your measurements',hayM],['recta','Exact agreement',1],['banda','±5% (D), ±10% (P)',1]]);
+  for(const [k,t,d,ud] of [['D',.05,0,'m/s'],['P',.1,1,'GPa']]){
+    const L=filas.filter(f=>f[k]).map(f=>({f,...f[k],mia:Base.esMio(f.m)}));
+    const texto=p=>`${esc(p.f.m.acronym)} · ${ver(p.f.rho)} g/cm³${p.f.m.reference?' · ref. '+esc(p.f.m.reference):''}<br>Measured: ${fx(p.med,d)} ${ud}<br>DEoS: ${fx(p.calc,d)} ${ud} · <b>${por(p.err,1)}</b>`;
+    dispersion($('v'+k),L.map(p=>({x:p.med,y:p.calc,mia:p.mia,p})),{igual:true,banda:t,texto,nombre:`DEoS against measured ${k}, ${L.length} measurements, with the line of exact agreement`});
+    dispersion($('v'+k+'e'),L.map(p=>({x:p.f.rho,y:p.err*100,mia:p.mia,p})),{igual:false,banda:t,texto,nombre:`Error in ${k} against density, ${L.length} measurements`});
+  }
+}
+// Nube de puntos. igual: ejes iguales con recta 1:1; si no, error (%) con recta en 0
+function dispersion(cont,puntos,{igual,banda,texto,nombre}){
+  if(!puntos.length){cont.innerHTML='<p class="mute">No data.</p>';return}
+  const an=Math.max(cont.clientWidth,260),al=igual?360:300,mi=54,md=12,ms=10,mb=28;
+  const ext=(v,h)=>{const a=Math.min(...v),b=Math.max(...v),m=(b-a)*.05||h;return [a-m,b+m]};
+  let [x0,x1]=ext(puntos.map(p=>p.x),Math.abs(puntos[0].x)*.05),[y0,y1]=ext(puntos.map(p=>p.y),1);
+  if(igual){x0=y0=Math.max(0,Math.min(x0,y0));x1=y1=Math.max(x1,y1)}
+  else{const t=banda*120;y0=Math.min(y0,-t);y1=Math.max(y1,t)}
+  const X=x=>mi+(x-x0)/(x1-x0)*(an-mi-md),Y=y=>al-mb-(y-y0)/(y1-y0)*(al-ms-mb);
+  let s='';
+  for(const t of pasos(y0,y1,5))s+=`<path d="M${mi} ${Y(t)}H${an-md}" stroke="var(--grid)"/><text x="${mi-8}" y="${Y(t)+4}" text-anchor="end">${ver(t).replace('-','−')}</text>`;
+  for(const t of pasos(x0,x1,an<420?4:6))s+=`<text x="${X(t)}" y="${al-8}" text-anchor="middle">${ver(t)}</text>`;
+  const idc='rec-'+cont.id,b=banda*100;
+  const zona=igual?[[x0,x0*(1+banda)],[x1,x1*(1+banda)],[x1,x1*(1-banda)],[x0,x0*(1-banda)]]:[[x0,b],[x1,b],[x1,-b],[x0,-b]];
+  s+=`<clipPath id="${idc}"><rect x="${mi}" y="${ms}" width="${an-mi-md}" height="${al-ms-mb}"/></clipPath><g clip-path="url(#${idc})"><path d="M${zona.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L')}Z" fill="var(--modelo)" fill-opacity=".14"/><path d="M${X(x0)} ${Y(igual?x0:0)}L${X(x1)} ${Y(igual?x1:0)}" stroke="var(--modelo)" stroke-width="2"/></g>`;
+  s+=`<path d="M${mi} ${al-mb}H${an-md}" stroke="var(--line)"/>`;
+  // Las medidas propias, al final para que queden encima
+  for(const p of [...puntos].sort((a,b)=>a.mia-b.mia)){const x=X(p.x).toFixed(1),y=Y(p.y).toFixed(1);s+=p.mia?`<path class="pt" d="M${x} ${y}m0-7l7 7-7 7-7-7z" fill="var(--mia)" stroke="var(--bg)" stroke-width="1.5"/>`:`<circle class="pt" cx="${x}" cy="${y}" r="4" fill="var(--medida)" stroke="var(--bg)"/>`}
+  cont.innerHTML=`<svg width="${an}" height="${al}" viewBox="0 0 ${an} ${al}" role="img" aria-label="${nombre}">${s}<g class="cur"></g></svg><div class="tip" hidden></div>`;
+  const svg=cont.firstChild,tip=cont.lastChild,cu=svg.querySelector('.cur');
+  const fuera=()=>{tip.hidden=true;cu.innerHTML=''};
+  svg.onpointerleave=fuera;
+  svg.onpointermove=svg.onpointerdown=ev=>{
+    const r=svg.getBoundingClientRect(),k=an/r.width,px=(ev.clientX-r.left)*k,py=(ev.clientY-r.top)*k;
+    let m=null,d=20;for(const p of puntos){const e=Math.hypot(X(p.x)-px,Y(p.y)-py);if(e<d){d=e;m=p}}
+    if(!m)return fuera();
+    cu.innerHTML=`<circle cx="${X(m.x)}" cy="${Y(m.y)}" r="8" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+    tip.innerHTML=texto(m.p);tip.hidden=false;
+    const tw=tip.offsetWidth,izq=X(m.x)/k;tip.style.left=Math.max(0,izq+14+tw>r.width?izq-14-tw:izq+14)+'px';tip.style.top=Math.max(0,Y(m.y)/k-tip.offsetHeight-10)+'px';
+  };
+}
+$('vSolo').onchange=pintarValidacion;
+$('bVal').onclick=()=>{
+  const cab=['acronym','group','density_g_cm3','D_measured_m_s','D_DEoS_m_s','D_error_pct','P_measured_GPa','P_DEoS_GPa','P_error_pct','reference','note','source'];
+  const r=x=>+x.toFixed(4),val=(p,k)=>p?r(k==='err'?p.err*100:p[k]):null;
+  bajar('DEoS_validation.csv',Base.escribir(cab,vFilas.map(f=>({acronym:f.m.acronym,group:Validacion.GRUPOS[f.grupo],density_g_cm3:f.rho,
+    D_measured_m_s:val(f.D,'med'),D_DEoS_m_s:val(f.D,'calc'),D_error_pct:val(f.D,'err'),P_measured_GPa:val(f.P,'med'),P_DEoS_GPa:val(f.P,'calc'),P_error_pct:val(f.P,'err'),
+    reference:f.m.reference,note:f.m.note,source:Base.esMio(f.m)?'mine':'database'}))));
+};
+
+/* Pestañas; la activa queda en la dirección (#validation) */
+const PEST=['Calculator','Validation','Database'];
+function abrir(p){
+  for(const q of PEST){const si=q===p,b=$('tab'+q);b.setAttribute('aria-selected',si);b.tabIndex=si?0:-1;$('p'+q).hidden=!si}
+  try{history.replaceState(null,'','#'+p.toLowerCase())}catch(e){}
+  if(p==='Validation')pintarValidacion();
+}
+PEST.forEach((p,i)=>{
+  $('tab'+p).onclick=()=>abrir(p);
+  $('tab'+p).onkeydown=ev=>{const n={ArrowRight:(i+1)%3,ArrowLeft:(i+2)%3,Home:0,End:2}[ev.key];if(n===undefined)return;ev.preventDefault();abrir(PEST[n]);$('tab'+PEST[n]).focus()};
+});
+const desdeDireccion=()=>abrir(PEST.find(p=>'#'+p.toLowerCase()===location.hash)||'Calculator');
+addEventListener('hashchange',desdeDireccion);
+
+// Al cambiar el ancho; un panel oculto mide 0 y no se dibuja
+function alCambiarAncho(c,pintar){let previo=0;new ResizeObserver(()=>{const w=c.clientWidth;if(w&&w!==previo){previo=w;pintar()}}).observe(c)}
+alCambiarAncho($('gD'),pintarComparacion);alCambiarAncho($('vD'),pintarValidacion);
+pintarBase();cargar(Base.buscar('PBX9502'));desdeDireccion();
 </script>
 </body>
 </html>
