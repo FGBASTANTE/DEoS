@@ -10,14 +10,20 @@ script original (`deos.py`), hojas de cálculo (`ods_xls_ver/`), una interfaz we
 (CINTECX, Universidade de Vigo).
 
 ## Idioma y estilo
-- Interfaz, mensajes, README y CSV en inglés. Comentarios del código, commits y PR en español.
-- La interfaz muestra punto decimal y admite coma o punto al escribir.
+- Interfaz en inglés (por defecto) y castellano, con un botón en la cabecera; la elección se guarda en
+  `localStorage` (`deos-idioma`). README y CSV en inglés. Comentarios, commits y PR en español.
+- En inglés se muestra punto decimal; en castellano, coma y espacio antes de `%`. Al escribir se admiten
+  los dos. Los CSV (columnas, valores y nombres de fichero) no dependen del idioma.
 - Unidades: densidad en g/cm³, D en m/s, ΔH° y Q en cal/g. La presión se guarda en **kbar**
   en los CSV y se muestra en **GPa** en la interfaz (1 GPa = 10 kbar).
 - Trabaja en una rama y abre un pull request; no hagas push directo a `main`.
 
 ## Arquitectura (no romper)
 - `index.html` es un solo fichero, sin dependencias ni compilación: se abre con doble clic.
+- `<script id="idioma">` tiene los textos en castellano (`ES`, con el texto inglés como clave) y `tr()`.
+  Escribe los textos en inglés, pásalos por `tr('… {0}', valor)` si los genera el código y añade su
+  traducción a `ES`; los fijos del HTML se traducen solos. Los demás bloques no traducen: `modelo` lanza
+  sus errores en inglés y `base` devuelve los motivos como `[texto, ...valores]`.
 - `<script id="modelo">` es el núcleo de cálculo (`DEoS.calcular`), sin DOM; `<script id="base">`
   lee, escribe y mezcla los datos; `<script id="validacion">` calcula los errores frente a las
   medidas, también sin DOM; `<script id="interfaz">` es la página.

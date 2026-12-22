@@ -2,6 +2,7 @@
 import csv
 import importlib.util
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -286,3 +287,129 @@ def test_pestana_validacion(pagina, tmp_path):
 
     pagina.reload()     # la dirección conserva la pestaña
     assert pagina.is_visible('#pValidation')
+
+
+# Textos que son iguales en los dos idiomas; los datos de la base (nombres y referencias) no se traducen
+IGUALES = {
+    'Fernando García Bastante', 'ORCID 0000-0003-1974-1549',
+    'CINTECX, Universidade de Vigo · GESSMin · Escola de Enxeñaría de Minas e Enerxía',
+    'Phys. Chem. Chem. Phys.', ', 2022, 24, 8189-8195,', 'doi:10.1039/D2CP00085G',
+    'C (mol)', 'H (mol)', 'N (mol)', 'O (mol)', 'm/s', 'cal/g', 'ΔH° (cal/g)', 'Error', 'Ref.', 'RMSE',
+    'CHNO', 'DEoS', 'data/', 'python tools/embed_data.py'}
+# Cifras, con su unidad si la llevan, y símbolos
+CIFRAS = re.compile(r'GPa( \(\d+ kbar\))?|[CHNO]|[^A-Za-z]*(mol|m/s|g|g/cm³|\(m/s\)/\(kg/m³\))?')
+TEXTOS = """() => {     // el panel oculto se pinta al abrirlo
+  const r = [document.title], sin = '[role=tabpanel][hidden],script,#bIdioma,#lista,.acr,.nom,td[title],#tRef';
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) if (!w.currentNode.parentElement.closest(sin)) r.push(w.currentNode.data.trim());
+  for (const a of ['placeholder', 'aria-label'])
+    for (const e of document.querySelectorAll('body [' + a + ']')) if (!e.closest(sin)) r.push(e.getAttribute(a));
+  return r.filter(Boolean);
+}"""
+
+
+def test_castellano_completo(pagina, tmp_path):
+    """Recorre la página en los dos idiomas: ningún texto se queda en inglés."""
+    exp, med = tmp_path / 'e.csv', tmp_path / 'm.csv'
+    exp.write_text('acronym;name;C;H;N;O;X_pct;dH_cal_g;reference\n'
+                   'hmx;otro;1;2;2;2;0;10;\nmalo;malo;x;1;1;1;0;1;\n;sin nombre;1;1;1;1;0;1;\n'
+                   'nulo;nulo;0;0;0;0;0;1;\n', encoding='utf-8')
+    med.write_text('acronym;density_g_cm3;D_m_s;P_kbar;reference;note\nhmx;1,5;7777;;x;\n'
+                   'nadie;1,5;7777;;x;\n', encoding='utf-8')
+    raro = tmp_path / 'raro.csv'
+    raro.write_text('a;b\n1;2\n', encoding='utf-8')
+
+    def medir(**valores):
+        for campo, valor in valores.items():
+            pagina.locator('#' + campo).evaluate('(e, v) => e.value = v', valor)
+        pagina.locator('#bMed').evaluate('b => b.click()')
+
+    def usar(acr):
+        pagina.click('#tabCalculator')
+        pagina.fill('#buscar', acr)
+
+    pasos = [
+        lambda: None,
+        lambda: pagina.fill('#rho', '0.9'),
+        lambda: pagina.fill('#W', '12'),
+        lambda: pagina.fill('#HR', '-5000'),
+        lambda: pagina.fill('#rho', ''),
+        lambda: pagina.fill('#C', ''),
+        lambda: [pagina.fill('#' + c, '0') for c in ('C', 'H', 'N', 'O', 'W')] + [pagina.fill('#rho', '1.5')],
+        lambda: usar('H2O2/H2O (90,5/9,5)'),
+        lambda: usar('BCHMX/VITON (97/3)'),
+        lambda: medir(mR='1.79', mD=''),
+        lambda: medir(mR='1.79', mD='8650', mF='3'),
+        lambda: pagina.click('#tabValidation'),
+        lambda: pagina.select_option('#vSolo', 'mio'),
+        lambda: [usar('hmx'), medir(mR='1.5', mD='7000', mF='')],
+        lambda: pagina.click('#tabValidation'),
+        lambda: pagina.select_option('#vSolo', ''),
+        lambda: pagina.click('#tabDatabase'),
+        lambda: [pagina.set_input_files('#fImp', [exp, med, raro]),
+                 pagina.wait_for_function("document.getElementById('mImp').textContent")],
+        lambda: pagina.fill('#filtro', 'hmx (2)'),
+        lambda: pagina.locator('[data-be]').first.click(),
+        lambda: pagina.fill('#filtro', 'zzz'),
+        lambda: [usar('hmx (2)'), pagina.fill('#acr', 'nuevo')],
+        lambda: pagina.locator('#bExp').evaluate('b => b.click()'),
+    ]
+    for i, paso in enumerate(pasos):
+        paso()
+        ingles = pagina.evaluate(TEXTOS)
+        pagina.click('#bIdioma')
+        castellano = pagina.evaluate(TEXTOS)
+        assert len(ingles) == len(castellano), i
+        assert not {a for a, b in zip(ingles, castellano)
+                    if a == b and a not in IGUALES and not CIFRAS.fullmatch(a)}, i
+        pagina.click('#bIdioma')
+        # Ida y vuelta; cambiar de idioma anula un borrado a medio confirmar
+        assert pagina.evaluate(TEXTOS) == ['Delete' if a == 'Delete?' else a for a in ingles], i
+    assert not {a for a in pagina.evaluate('[...Idioma.faltan]') if not CIFRAS.fullmatch(a)} - IGUALES
+
+
+def test_idioma_numeros_csv_y_recarga(pagina, tmp_path):
+    assert pagina.inner_text('#bIdioma') == 'Castellano'
+    pagina.fill('#buscar', 'hmx')
+    pagina.fill('#rho', '1.85')
+    pagina.click('#zMed summary')
+    pagina.fill('#mR', '1.7')
+    gamma, P = pagina.inner_text('#kG'), pagina.inner_text('#kP')
+    csv_en = descargar(pagina, '#bCsv', tmp_path / 'en.csv').read_bytes()
+    pagina.click('#tabValidation')
+    val_en = descargar(pagina, '#bVal', tmp_path / 'ven.csv').read_bytes()
+
+    pagina.click('#bIdioma')
+    assert pagina.inner_text('#bIdioma') == 'English'
+    assert pagina.get_attribute('html', 'lang') == 'es'
+    assert pagina.title() == 'DEoS · Parámetros de detonación de explosivos'
+    assert 'no una validación independiente' in pagina.inner_text('#pValidation')
+    fila = pagina.locator('#vTotal tr').first.locator('td').all_inner_texts()
+    assert (fila[1], fila[3], fila[4], fila[7]) == ('519', '1,3\u00a0%', '1,7\u00a0%', '100\u00a0%')
+    # Los CSV no dependen del idioma, tampoco su nombre
+    assert descargar(pagina, '#bVal', tmp_path / 'ves.csv').read_bytes() == val_en
+    pagina.click('#tabCalculator')
+    with pagina.expect_download() as d:
+        pagina.click('#bCsv')
+    assert d.value.suggested_filename == 'DEoS_hmx_1.85.csv'
+    d.value.save_as(tmp_path / 'es.csv')
+    assert (tmp_path / 'es.csv').read_bytes() == csv_en
+    # Los números ya escritos cambian de separador y el resultado es el mismo
+    assert (pagina.input_value('#rho'), pagina.input_value('#mR')) == ('1,85', '1,7')
+    assert [pagina.inner_text('#kG'), pagina.inner_text('#kP')] == [gamma.replace('.', ','), P.replace('.', ',')]
+
+    # Notas de la base, y las referencias, que no se traducen
+    pagina.fill('#buscar', 'BCHMX/VITON (97/3)')
+    assert 'se toma como Viton A' in pagina.inner_text('#tMed')
+    pagina.click('#tabValidation')
+    pagina.locator('#vMaxD button').first.click()
+    assert pagina.input_value('#rho') == '1,39'
+    assert 'en lugar de H2O(g)' in pagina.inner_text('#tMed')
+
+    pagina.reload()     # la elección se conserva
+    assert pagina.inner_text('#tabCalculator') == 'Calculadora'
+    assert ',' in pagina.input_value('#rho')
+    pagina.click('#bIdioma')
+    pagina.reload()
+    assert pagina.inner_text('#tabCalculator') == 'Calculator'
+    assert '.' in pagina.input_value('#rho')

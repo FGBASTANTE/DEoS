@@ -40,6 +40,7 @@ the units are:
 [`index.html`](index.html) is a graphical interface to the model. Download it and open it in
 any browser: it is a single file, with nothing to install, and it also works offline.
 
+-    Language: English or Spanish, with the button at the top of the page. The CSV files are the same in both.
 -    Input: composition, density and enthalpy of formation, typed in or loaded from the database.
 -    Output: D, P, Q, gamma and the other parameters of the model, plots of D and P against density
      together with the experimental data, and a CSV file with the results.
