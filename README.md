@@ -35,6 +35,34 @@ the units are:
 
 ...or you can introduce them in the script
 
+## Graphical interface (HTML)
+
+[`index.html`](index.html) is a graphical interface to the model. Download it and open it in
+any browser: it is a single file, with nothing to install, and it also works offline.
+
+-    Language: English or Spanish, with the button at the top of the page. The CSV files are the same in both.
+-    Input: composition, density and enthalpy of formation, typed in or loaded from the database.
+-    Output: D, P, Q, gamma and the other parameters of the model, plots of D and P against density
+     together with the experimental data, and a CSV file with the results.
+-    Validation: errors of DEoS against the measurements in the database, overall and by composition and
+     density, with plots and a list of the largest errors. DEoS was finally fitted with the whole database,
+     so they show the quality of the fit, not an independent validation.
+-    Database: the 238 explosives and 540 measurements of `DEoS_Database.pdf`, also available as CSV files
+     in [`data/`](data) (semicolon separated, decimal comma, pressure in kbar).
+-    New data: explosives and measurements added in the page are stored only in your browser. To add them to
+     the repository, download both CSV files from the page, replace the ones in `data/` and run
+     `python tools/embed_data.py`, which copies them into `index.html`.
+
+Calculator (RDX): model curves and experimental data
+
+![Calculator tab with the results for RDX and the plots of D and P against density](img/calculator.png)
+
+Validation: DEoS against the measurements in the database (quality of the fit)
+
+![Validation tab with the plots of calculated against measured values and of the error against density](img/validation.png)
+
+Tests: `pip install -r tests/requirements.txt`, `python -m playwright install chromium`, `pytest tests`.
+
 Some results
 +500 data
 
