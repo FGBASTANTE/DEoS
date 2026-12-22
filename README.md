@@ -52,6 +52,14 @@ any browser: it is a single file, with nothing to install, and it also works off
      the repository, download both CSV files from the page, replace the ones in `data/` and run
      `python tools/embed_data.py`, which copies them into `index.html`.
 
+Calculator (RDX): model curves and experimental data
+
+![Calculator tab with the results for RDX and the plots of D and P against density](img/calculator.png)
+
+Validation: DEoS against the measurements in the database (quality of the fit)
+
+![Validation tab with the plots of calculated against measured values and of the error against density](img/validation.png)
+
 Tests: `pip install -r tests/requirements.txt`, `python -m playwright install chromium`, `pytest tests`.
 
 Some results
