@@ -35,6 +35,22 @@ the units are:
 
 ...or you can introduce them in the script
 
+## Graphical interface (HTML)
+
+[`index.html`](index.html) is a graphical interface to the model (in Spanish). Download it and open it in
+any browser: it is a single file, with nothing to install, and it also works offline.
+
+-    Input: composition, density and enthalpy of formation, typed in or loaded from the database.
+-    Output: D, P, Q, gamma and the other parameters of the model, plots of D and P against density
+     together with the experimental data, and a CSV file with the results.
+-    Database: the 238 explosives and 540 measurements of `DEoS_Database.pdf`, also available as CSV files
+     in [`datos/`](datos) (semicolon separated, decimal comma, pressure in kbar).
+-    New data: explosives and measurements added in the page are stored only in your browser. To add them to
+     the repository, download both CSV files from the page, replace the ones in `datos/` and run
+     `python herramientas/incrustar_datos.py`, which copies them into `index.html`.
+
+Tests: `pip install -r tests/requirements.txt`, `python -m playwright install chromium`, `pytest tests`.
+
 Some results
 +500 data
 

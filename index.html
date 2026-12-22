@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<!--
+DEoS: velocidad y presión de detonación a partir de la composición y la densidad.
+Interfaz del modelo de deos.py (F. G. Bastante, M. Araújo, E. Giráldez,
+Phys. Chem. Chem. Phys., 2022, 24, 8189-8195, doi:10.1039/D2CP00085G).
+Copyright (c) 2022 FGBASTANTE. Licencia MIT (ver LICENSE).
+Los bloques datos-* son una copia de datos/*.csv: no los edites aquí,
+cambia los CSV y ejecuta python herramientas/incrustar_datos.py
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEoS · Parámetros de detonación de explosivos</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fff'/%3E%3Crect x='.75' y='.75' width='62.5' height='62.5' rx='13.3' fill='none' stroke='%23d4dade' stroke-width='1.5'/%3E%3Cpath d='M14 12v38h38' fill='none' stroke='%2316191c' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M20 43 50 17' stroke='%23257de0' stroke-width='4.5' stroke-linecap='round'/%3E%3Cg fill='%23f47230' stroke='%23fff' stroke-width='2'%3E%3Ccircle cx='26' cy='34' r='5'/%3E%3Ccircle cx='36' cy='32' r='5'/%3E%3Ccircle cx='46' cy='18' r='5'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--panel:light-dark(#f2f4f6,#212427);--ink:light-dark(#16191c,#efefef);--mute:light-dark(#5b646d,#a3abb2);--line:light-dark(#d4dade,#394148);--grid:light-dark(#e6eaed,#2b3136);--field:light-dark(#fff,#15181a);--link:light-dark(#1d5bb8,#7db4f5);--modelo:light-dark(#257de0,#338ced);--medida:light-dark(#f47230,#e76624);--mia:light-dark(#00b894,#00a888);--err:light-dark(#b3261e,#ff9a92)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{line-height:1.12;margin:0;text-wrap:balance}h1{font-size:clamp(28px,4vw,42px)}h2{font-size:clamp(22px,2.6vw,28px)}h3{font-size:17px}
+p{max-width:72ch;margin:8px 0}a{color:var(--link)}
+.band{padding:clamp(22px,3vw,40px) max(4vw,16px);border-bottom:1px solid var(--line)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--panel)}
+.mast{display:flex;align-items:center;gap:18px}.mast .logo{width:64px;height:64px;flex:none}
+.lema{margin:6px 0 0;font-size:15px;color:var(--mute);max-width:none}.lema b,.cred b{color:var(--ink);font-weight:600}
+.cred{display:flex;flex-wrap:wrap;gap:4px 14px;margin:14px 0 0;max-width:none;font-size:14px;color:var(--mute)}
+.mute{color:var(--mute)}.small{font-size:14px}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 44px;align-items:start}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px;align-content:end}
+input,select,button{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:8px 10px;width:100%}
+input[aria-invalid=true]{border-color:var(--err);border-width:2px}
+button{cursor:pointer;background:var(--panel);font-weight:600;width:auto}button:hover:enabled{border-color:var(--ink)}button:disabled{opacity:.5;cursor:default}
+button.pr{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.mini{min-height:32px;padding:2px 10px;font-size:14px}
+:focus-visible{outline:3px solid var(--modelo);outline-offset:2px}
+.campos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}.a2{grid-column:span 2}.a4{grid-column:1/-1}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:10px 14px}.kpi b{display:block;font-size:clamp(26px,3.2vw,36px);line-height:1.15;white-space:nowrap}.kpi span{font-size:14px;color:var(--mute)}
+.aviso{margin:10px 0 0;font-size:15px}.aviso.err{color:var(--err);font-weight:600}.aviso:empty{display:none}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mute)}.t{text-align:left}td.acr{white-space:normal;min-width:130px}td.nom{white-space:normal;min-width:200px;font-size:14px;color:var(--mute)}
+.scroll{overflow:auto}.alto{max-height:480px;border:1px solid var(--line);border-radius:8px;margin-top:14px}.alto thead th{position:sticky;top:0;background:var(--panel);z-index:1}
+.graf{position:relative;margin-top:10px}.graf svg{display:block;width:100%;touch-action:pan-y}
+.graf text{fill:var(--mute);font-size:13px}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px #0003;white-space:nowrap}
+.ley{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--mute);margin-top:12px}.ley svg{width:18px;height:14px;vertical-align:-2px;margin-right:6px}
+.chip{font-size:12px;border:1px solid var(--mia);border-radius:4px;padding:0 5px;margin-left:6px;color:var(--ink)}
+details{margin-top:16px;border:1px solid var(--line);border-radius:8px;padding:10px 14px}summary{cursor:pointer;font-weight:600}
+code{font-size:.92em;overflow-wrap:anywhere}
+@media(max-width:860px){.dos{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.mast{gap:12px}.mast .logo{width:48px;height:48px}.campos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+ <div class="mast">
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="13.3" fill="none" stroke="#d4dade" stroke-width="1.5"/><path d="M14 12v38h38" fill="none" stroke="#16191c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 43 50 17" stroke="#257de0" stroke-width="4.5" stroke-linecap="round"/><g fill="#f47230" stroke="#fff" stroke-width="2"><circle cx="26" cy="34" r="5"/><circle cx="36" cy="32" r="5"/><circle cx="46" cy="18" r="5"/></g></svg>
+  <div><h1>DEoS: parámetros de detonación</h1>
+  <p class="lema"><b>Herramienta docente y de investigación</b> · velocidad y presión de detonación · ecuación de estado DEoS · base de datos experimental</p></div>
+ </div>
+ <p class="cred"><b>Fernando García Bastante</b><a href="https://orcid.org/0000-0003-1974-1549">ORCID 0000-0003-1974-1549</a><span>CINTECX, Universidade de Vigo · GESSMin · Escola de Enxeñaría de Minas e Enerxía</span></p>
+ <p class="small mute">Modelo de F. G. Bastante, M. Araújo y E. Giráldez, <i>Phys. Chem. Chem. Phys.</i>, 2022, 24, 8189-8195, <a href="https://doi.org/10.1039/D2CP00085G">doi:10.1039/D2CP00085G</a>.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap dos">
+ <div>
+  <h2>Datos de entrada</h2>
+  <div class="campos">
+   <label class="a4">Cargar un explosivo de la base de datos<input id="buscar" list="lista" placeholder="Escribe un acrónimo: hmx, pent, RDX/TNT…" autocomplete="off"></label>
+   <datalist id="lista"></datalist>
+   <label class="a2">Nombre o acrónimo<input id="acr" autocomplete="off"></label>
+   <label class="a2">Densidad (g/cm³)<input id="rho" inputmode="decimal" autocomplete="off"></label>
+   <label>C (mol)<input id="C" inputmode="decimal" autocomplete="off"></label>
+   <label>H (mol)<input id="H" inputmode="decimal" autocomplete="off"></label>
+   <label>N (mol)<input id="N" inputmode="decimal" autocomplete="off"></label>
+   <label>O (mol)<input id="O" inputmode="decimal" autocomplete="off"></label>
+   <label class="a2">Otros elementos, Cl+F+P+Si (% en peso)<input id="W" inputmode="decimal" autocomplete="off"></label>
+   <label class="a2">Entalpía de formación ΔH° (cal/g)<input id="HR" autocomplete="off"></label>
+  </div>
+  <p class="small mute">Los moles pueden ser por 100 g, como en la base de datos, o por mol de explosivo. ΔH° a 1 atm y 298 K. La base da los moles con tres decimales y ΔH° sin ellos.</p>
+  <details id="guardar"><summary>Guardar esta composición en la base de datos</summary>
+   <div class="campos">
+    <label class="a4">Nombre completo (opcional)<input id="nomLargo" autocomplete="off"></label>
+    <label class="a4">Referencia (opcional)<input id="refExp" autocomplete="off"></label>
+   </div>
+   <div class="fila"><button id="bExp" class="pr" type="button">Añadir explosivo</button><span id="mExp" class="small mute" role="status"></span></div>
+  </details>
+ </div>
+ <div>
+  <h2>Resultados</h2>
+  <p id="aviso" class="aviso" role="status"></p>
+  <div class="kpis">
+   <div class="kpi"><span>Velocidad de detonación, D</span><b id="kD">—</b><span>m/s</span></div>
+   <div class="kpi"><span>Presión de detonación, P</span><b id="kP">—</b><span id="kPk">GPa</span></div>
+   <div class="kpi"><span>Calor de detonación, Q</span><b id="kQ">—</b><span>cal/g</span></div>
+   <div class="kpi"><span>Gamma en el estado CJ, γ</span><b id="kG">—</b><span>adimensional</span></div>
+  </div>
+  <details><summary>Más resultados: parámetros del modelo y productos</summary>
+   <div class="scroll"><table><tbody id="otros"></tbody></table></div>
+  </details>
+  <div class="fila"><button id="bCsv" type="button">Descargar resultados (CSV)</button></div>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2 id="hComp">Modelo y medidas</h2>
+ <p id="tComp" class="mute"></p>
+ <div class="ley" id="ley"></div>
+ <div class="dos" style="margin-top:8px">
+  <div><h3>Velocidad de detonación (m/s)</h3><div class="graf" id="gD"></div></div>
+  <div><h3>Presión de detonación (GPa)</h3><div class="graf" id="gP"></div></div>
+ </div>
+ <p class="small mute">Eje horizontal: densidad (g/cm³). La línea discontinua marca la densidad introducida. Error = modelo / medida − 1.</p>
+ <div id="zMed">
+  <div class="scroll alto" tabindex="0" aria-label="Medidas del explosivo"><table><thead><tr><th>Densidad</th><th>D medida</th><th>D modelo</th><th>Error D</th><th>P medida</th><th>P modelo</th><th>Error P</th><th class="t">Referencia</th><th></th></tr></thead><tbody id="tMed"></tbody></table></div>
+  <details><summary>Añadir una medida de este explosivo</summary>
+   <div class="campos">
+    <label>Densidad (g/cm³)<input id="mR" inputmode="decimal" autocomplete="off"></label>
+    <label>D medida (m/s)<input id="mD" inputmode="decimal" autocomplete="off"></label>
+    <label>P medida (GPa)<input id="mP" inputmode="decimal" autocomplete="off"></label>
+    <label>Referencia<input id="mF" autocomplete="off"></label>
+   </div>
+   <div class="fila"><button id="bMed" class="pr" type="button">Añadir medida</button><span id="mMed" class="small mute" role="status">Basta con D o con P.</span></div>
+  </details>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Base de datos</h2>
+ <p id="tBase" class="mute"></p>
+ <div class="fila">
+  <label style="flex:1 1 260px">Buscar por acrónimo o nombre<input id="filtro" type="search" autocomplete="off"></label>
+  <label style="flex:0 1 200px">Mostrar<select id="solo"><option value="">Todos</option><option value="mio">Solo los míos</option></select></label>
+ </div>
+ <div class="scroll alto" tabindex="0" aria-label="Explosivos de la base de datos"><table><thead><tr><th class="t">Acrónimo</th><th></th><th class="t">Nombre</th><th>C</th><th>H</th><th>N</th><th>O</th><th>Otros (%)</th><th>ΔH° (cal/g)</th><th>Medidas</th><th>Ref.</th></tr></thead><tbody id="tExp"></tbody></table></div>
+ <h3 style="margin-top:24px">Tus datos</h3>
+ <p>Lo que añades se guarda solo en este navegador. Para conservarlo, compartirlo o llevarlo al repositorio, descarga los dos ficheros: contienen la base completa con tus datos incluidos.</p>
+ <div class="fila"><button id="bDE" type="button">Descargar explosivos.csv</button><button id="bDM" type="button">Descargar medidas.csv</button><button id="bImp" type="button">Importar CSV…</button><input id="fImp" type="file" accept=".csv,text/csv" multiple hidden></div>
+ <p id="mImp" class="small mute" role="status"></p>
+ <details><summary>Cómo incorporar tus datos al repositorio</summary>
+  <ol><li>Descarga los dos ficheros y sustituye con ellos los de la carpeta <code>datos/</code>.</li><li>Ejecuta <code>python herramientas/incrustar_datos.py</code>, que los copia dentro de esta página.</li><li>Sube los cambios a GitHub. Desde entonces tus datos forman parte de la base para todo el mundo.</li></ol>
+ </details>
+ <details><summary>Referencias bibliográficas</summary><div class="scroll"><table><tbody id="tRef"></tbody></table></div></details>
+</div></section>
+</main>
+
+<script type="text/csv" id="datos-explosivos">
+acronimo;nombre;C;H;N;O;X_pct;dH_cal_g;referencia
+abh;azobis(2,2’,4,4’,6,6’-hexanitrobiphenyl);2,745;0,686;1,601;2,745;0,0;133;8
+AFX902;AFX902;1,046;3,745;3,651;1,826;3,3;-299;c
+bchmx;cis-1,3,4,6-tetranitrooctahydroimidazo-[4,5-d]imidazole;1,360;2,040;2,720;2,720;0,0;192;3
+BCHMX/GAP (84/16);BCHMX/GAP (84/16);1,671;2,669;2,706;2,459;0,0;335;4
+BCHMX/PIB (91/9);BCHMX/PIB (91/9);1,827;2,976;2,475;2,525;0,0;148;c
+BCHMX/SYLGARD (85/15);BCHMX/SYLGARD (85/15);1,549;2,883;2,346;2,502;5,6;-97;3
+BCHMX/VITON (95/5);BCHMX/VITON (95/5);1,426;2,031;2,584;2,584;3,3;94;c
+BCHMX/VITON (97/3);BCHMX/VITON (97/3);1,399;2,035;2,638;2,638;2,0;133;c
+btf;benzotris[1,2,5]oxadiazole-1,4,7-trioxide;2,380;0,000;2,380;2,380;0,0;551;47
+btnen;bis(2,2,2-trinitroethyl) nitramine;1,031;1,031;2,061;3,607;0,0;-17;48
+BTNEN/BTF (60/40);BTNEN/BTF (60/40);1,570;0,618;2,189;3,116;0,0;210;c
+BTNEN/HMX (30/70);BTNEN/HMX (30/70);1,255;2,200;2,509;2,973;0,0;37;c
+BTNEN/HMX (32/68);BTNEN/HMX (32/68);1,248;2,167;2,496;2,991;0,0;36;c
+BTNEN/RDX (56/44);BTNEN/RDX (56/44);1,171;1,766;2,343;3,209;0,0;20;c
+btneu;bis(trinitroethyl) urea;1,295;1,554;2,072;3,367;0,0;-199;48
+bttc;bis-(2,2,2-trinitroethyl)-carbonate;1,288;1,031;1,546;3,865;0,0;-388;48
+cl-20;hexanitrohexaazaisowurtzitane;1,369;1,369;2,739;2,739;0,0;448;4
+CL20/GAP (84/16);CL20/GAP (84/16);1,675;2,092;2,691;2,505;0,0;320;4
+CL-20/HTPB (91/9);CL-20/HTPB (91/9);1,890;2,258;2,500;2,500;0,0;407;c
+CL-20/HTPB (92/8);CL-20/HTPB (92/8);1,832;2,159;2,527;2,526;0,0;412;c
+CL-20/PIB (91/9);CL-20/PIB (91/9);1,835;2,366;2,492;2,542;0,0;381;c
+CL20/SYLGARD (85/15);CL20/SYLGARD (85/15);1,545;2,298;2,365;2,540;5,4;-46;3
+COMP B;COMP B;2,032;2,637;2,177;2,653;0,0;10;c
+COMP C3;composition c3 (as single);1,899;2,829;2,339;2,599;0,0;-14;8, 10 (media)
+COMP C4;COMP C4;1,818;3,578;2,458;2,508;0,0;33;c
+daaf;3,3′-diamino-4,4′-azoxyfurazan;1,886;1,886;3,771;1,414;0,0;500;35
+DAAF/HMX/VITON (45/50/5);DAAF/HMX/VITON (45/50/5);1,658;2,293;3,048;1,987;3,3;166;c
+DAAF/HMX/VITON (60/35/5);DAAF/HMX/VITON (60/35/5);1,738;2,170;3,208;1,794;3,3;232;c
+DAAF/HMX/VITON (80/15/5);DAAF/HMX/VITON (80/15/5);1,845;2,007;3,422;1,537;3,3;320;c
+DAAF/RDX/VITON (60/35/5);DAAF/RDX/VITON (60/35/5);1,738;2,170;3,208;1,794;3,3;234;c
+DAAF/RDX/VITON (80/15/5);DAAF/RDX/VITON (80/15/5);1,845;2,007;3,422;1,537;3,3;321;c
+DAAF/VITON (95/5);DAAF/VITON (95/5);1,925;1,885;3,583;1,344;3,3;386;c
+datb;1,3-diamino-2,4,6-trinitrobenzene;2,468;2,056;2,056;2,468;0,0;-120;8
+degn;diethyleneglycol dinitrate;2,040;4,079;1,020;3,569;0,0;-507;8
+dina;di(2-nitroxyethyl)-nitramine;1,666;3,332;1,666;3,332;0,0;-314;8
+dipam;(2.2’,4,4’,6,6’-hexanitro-[1,1-biphenyl]-3,3’-diamine);2,642;1,321;1,761;2,642;0,0;-44;8
+dipetn;dipentaerythritol hexanitrate;1,907;3,052;1,144;3,624;0,0;-446;8
+dipicrylamine;hexanitrodiphenylamine;2,732;1,138;1,594;2,732;0,0;23;48
+dmtnb;dinitrophenoxyethylnitrate;2,929;2,563;1,098;2,929;0,0;-243;48
+dmttp;ethyl picrate;3,111;2,722;1,167;2,722;0,0;-187;48
+dnaf;dinitrodiazenofuroxan;1,388;0,000;2,777;2,777;0,0;554;47
+DNAN/RDX/NTO (40/20/40);DNAN/RDX/NTO (40/20/40);2,298;2,367;2,174;2,472;0,0;-163;c
+dnb;dinitrobenzol;3,569;2,379;1,190;2,379;0,0;-37;8
+dndmo;n,n’-dinitro-n,n’- dimethyloxamide;1,941;2,911;1,941;2,911;0,0;-355;48
+dnff;3,4-bis(4-nitrofurazan-3-yl)furoxan;1,922;0,000;2,563;2,563;0,0;503;35
+dnmt;1-methyl-3,5-dinitro-1,2,4-triazole;1,733;1,733;2,889;2,311;0,0;253;35
+DNMT/HMX (49.5/50.5);DNMT/HMX (49.5/50.5);1,540;2,222;2,794;2,508;0,0;156;c
+dnp;3,4-dinitropyrazole;1,898;1,265;2,530;2,530;0,0;182;35
+dnq;dinitroguanidine;0,671;2,013;3,354;2,683;0,0;0;47
+dntfx;dinitrofuroxanyl;1,538;0,000;2,307;3,076;0,0;389;56
+dp12;dp12;1,428;2,856;0,952;1,904;36,2;-228;8
+edad;ethylenediamine dinitrate;1,075;5,373;2,149;3,224;0,0;-837;48
+EDC-11;EDC-11;1,887;2,546;2,273;2,683;0,0;18;c
+EDC-24;EDC-24;1,640;3,279;2,566;2,566;0,0;40;c
+edna;ethylene dinitramine;1,332;3,997;2,665;2,665;0,0;-165;8
+etdn;ethylene glycol dinitrate;1,315;2,630;1,315;3,946;0,0;-383;8
+etn;erythritol tetranitrate;1,324;1,986;1,324;3,972;0,0;-376;12
+explosive d;ammonium picrate;2,438;2,438;1,625;2,844;0,0;-382;8
+fefo;1,1 [methylenebis (oxy)]bis [2-fluoro-2,2-dinitroethane];1,562;1,874;1,250;3,124;11,9;-555;8
+FM1;FM1;1,907;2,872;1,266;3,164;5,9;-505;c
+fox-12;guanylurea dinitramide;0,956;3,347;3,347;2,391;0,0;-406;20
+fox-7;diaminodinitroethylene;1,351;2,701;2,701;2,701;0,0;-216;35
+FOX-7/EVA (95.1/4.9);FOX-7/EVA (95.1/4.9);1,581;3,113;2,569;2,618;0,0;-202;c
+FOX-7/EVA (95/5);FOX-7/EVA (95/5);1,586;3,121;2,566;2,617;0,0;-202;c
+FOX-7/TNT (30/70);FOX-7/TNT (30/70);2,563;2,351;1,735;2,660;0,0;-120;c
+FOX-7/TNT (60/40);FOX-7/TNT (60/40);2,043;2,501;2,149;2,677;0,0;-161;c
+FOX-7/VITON (95/5);FOX-7/VITON (95/5);1,417;2,660;2,566;2,566;3,3;-294;c
+FOX-7/WAX (98.5/1.5);FOX-7/WAX (98.5/1.5);1,437;2,875;2,661;2,661;0,0;-215;c
+H2O2/H2O (90,5/9,5);H2O2/H2O (90,5/9,5);0,000;6,376;0,000;5,849;0,0;-1573;c
+ha;hydrazinium azide;0,000;6,660;6,660;0,000;0,0;533;57
+hac;hydrazoic acid;0,000;2,324;6,972;0,000;0,0;1497;57
+HAC/W (60/40);HAC/W (60/40);0,000;5,835;4,183;2,220;0,0;-619;c
+HAC/W (62/38);HAC/W (62/38);0,000;5,660;4,323;2,109;0,0;-513;c
+HAC/W (69/31);HAC/W (69/31);0,000;5,080;4,783;1,743;0,0;-164;c
+HAC/W (78/26);HAC/W (78/26);0,000;4,220;5,466;1,199;0,0;354;c
+HAC/W (88/12);HAC/W (88/12);0,000;3,360;6,149;0,655;0,0;873;c
+HAC/W (93/7);HAC/W (93/7);0,000;2,930;6,491;0,383;0,0;1132;c
+HAC/W (98/2);HAC/W (98/2);0,000;2,473;6,854;0,094;0,0;1407;c
+hco;1,3,3,5,7,7-hexanitro-1,5-diazacyclooctane;1,562;2,082;2,082;3,124;0,0;-17;33
+hmx;cyclotetramethylenetetranitramine;1,351;2,701;2,701;2,701;0,0;61;8
+HMX/EXON (91/9);HMX/EXON (91/9);1,448;2,648;2,446;2,446;6,6;-31;c
+HMX/GAP (84/16);HMX/GAP (84/16);1,642;2,877;2,714;2,460;0,0;208;4
+HMX/HN (75/25);HMX/HN (75/25);1,013;3,341;2,815;2,815;0,0;-110;c
+HMX/PIB (91/9);HMX/PIB (91/9);1,818;3,578;2,458;2,508;0,0;28;c
+HMX/SYLGARD (85/15);HMX/SYLGARD (85/15);1,535;3,424;2,325;2,505;5,5;-203;3
+HMX/TATB/VITON (10/80/10);HMX/TATB/VITON (10/80/10);2,262;2,317;2,130;2,130;6,6;-286;c
+HMX/TATB/VITON (20/70/10);HMX/TATB/VITON (20/70/10);2,164;2,354;2,167;2,167;6,6;-266;c
+HMX/TATB/VITON (30/60/10);HMX/TATB/VITON (30/60/10);2,067;2,392;2,205;2,205;6,6;-245;c
+HMX/TATB/VITON (40/50/10);HMX/TATB/VITON (40/50/10);1,970;2,430;2,243;2,243;6,6;-225;c
+HMX/TATB/VITON (50/40/10);HMX/TATB/VITON (50/40/10);1,872;2,467;2,280;2,280;6,6;-205;c
+HMX/TATB/VITON (60/30/10);HMX/TATB/VITON (60/30/10);1,775;2,505;2,318;2,318;6,6;-184;c
+HMX/TATB/VITON (70/20/10);HMX/TATB/VITON (70/20/10);1,678;2,543;2,356;2,356;6,6;-164;c
+HMX/TATB/VITON (80/10/10);HMX/TATB/VITON (80/10/10);1,580;2,581;2,393;2,393;6,6;-144;c
+HMX/TNT (60/40);HMX/TNT (60/40);2,043;2,501;2,149;2,677;0,0;5;c
+HMX/TNT (70/30);HMX/TNT (70/30);1,870;2,551;2,287;2,683;0,0;19;c
+HMX/TNT (75/25);HMX/TNT (75/25);1,783;2,576;2,356;2,686;0,0;26;c
+HMX/TNT (78/22);HMX/TNT (78/22);1,732;2,591;2,398;2,688;0,0;30;c
+HMX/TNT (80/20);HMX/TNT (80/20);1,697;2,601;2,425;2,689;0,0;33;c
+HMX/TNT (89/11);HMX/TNT (89/11);1,541;2,646;2,549;2,695;0,0;45;c
+HMX/TNT (90/10);HMX/TNT (90/10);1,524;2,651;2,563;2,695;0,0;47;c
+hn;hydrazine nitrate;0,000;5,260;3,156;3,156;0,0;-621;8
+hnab;2,2’,4,4’,6,6’-hexanitroazobenzene;2,654;0,885;1,769;2,654;0,0;150;8
+hnb;hexanitrobenzene;1,724;0,000;1,724;3,447;0,0;136;47
+hnbp;2,2',4,4',6,6'-hexanitrobiphenyl;2,829;0,943;1,414;2,829;0,0;34;48
+hnetn;hexanitroethane;0,667;0,000;2,000;3,999;0,0;67;47
+hns;2,2´, 4,4´6,6´-hexanitrostilbene;3,109;1,333;1,333;2,665;0,0;42;8
+HZ/HN (21/79);HZ/HN (21/79);0,000;6,777;3,804;2,493;0,0;-411;c
+HZ/HN (70/30);HZ/HN (70/30);0,000;10,316;5,316;0,947;0,0;77;c
+IMX-104;IMX-104;2,142;2,188;2,363;2,436;0,0;-175;c
+ipn;isopropyl nitrate;2,855;6,661;0,952;2,855;0,0;-523;48
+LLM-105/VITON (95/5);LLM-105/VITON (95/5);2,275;0,807;2,856;1,785;3,3;498;c
+LLM-175/VITON (95/5);LLM-175/VITON (95/5);2,275;0,807;2,856;1,785;3,3;498;c
+LX-01;LX-01;1,525;3,727;1,694;3,388;0,0;-265;c
+LX-04;LX-04;1,549;2,577;2,296;2,296;9,9;-215;c
+LX-07;LX-07;1,483;2,618;2,431;2,431;6,6;-123;c
+LX-09;LX-09;1,425;2,736;2,592;2,721;0,3;20;c
+LX-10;LX-10;1,417;2,660;2,566;2,566;3,3;-31;c
+LX-11;LX-11;1,615;2,535;2,161;2,161;13,2;-307;c
+LX-14;LX-14;1,521;2,917;2,588;2,659;0,0;15;c
+LX-15;LX-15;3,051;1,290;1,266;2,532;3,8;-30;c
+LX-17;LX-17;2,295;2,186;2,150;2,150;5,7;-237;c
+manitrol;mannitol hexanitrate;1,327;1,769;1,327;3,981;0,0;-336;48
+md;methylene dinitramine;0,735;2,940;2,940;2,940;0,0;-102;8
+MEN-II;MEN-II;2,060;7,055;1,329;3,096;0,0;-747;c
+metn;metriol trinitrate;1,960;3,527;1,176;3,527;0,0;-415;8
+nag;nitroaminoguanidine;0,840;4,199;4,199;1,680;0,0;45;48
+ng;nitroglycerine;1,321;2,202;1,321;3,963;0,0;-390;8
+nm;nitromethane;1,638;4,915;1,638;3,277;0,0;-443;8
+nmet;methylnitrate;1,298;3,894;1,298;3,894;0,0;-479;48
+no;nitric oxide;0,000;0,000;3,333;3,333;0,0;617;33
+nona;2,2’,2”,4,4’,4”,6,6’,6”-nonanitroterphenyl;2,833;0,787;1,417;2,833;0,0;43;48
+nq;nitroguanidine;0,961;3,844;3,844;1,922;0,0;-221;47
+NQ/ESTANE (95/5);NQ/ESTANE (95/5);1,169;4,026;3,661;1,914;0,0;-257;c
+NQ/TNT(35/65);NQ/TNT(35/65);2,340;2,776;2,204;2,390;0,0;-128;c
+NQ/TNT(50/50);NQ/TNT(50/50);2,021;3,022;2,582;2,282;0,0;-150;c
+NQ/TNT(80/20);NQ/TNT(80/20);1,385;3,515;3,339;2,066;0,0;-192;c
+NQ/TNT(90/10);NQ/TNT(90/10);1,173;3,679;3,591;1,994;0,0;-207;c
+NQ/TNT(95/5);NQ/TNT(95/5);1,067;3,762;3,717;1,958;0,0;-214;c
+nto;3-nitro-1,2,4 triazol 5-one;1,538;1,538;3,075;2,307;0,0;-215;8
+NTO/RDX/TNT (50/12/38);NTO/RDX/TNT (50/12/38);2,102;1,930;2,364;2,481;0,0;-129;c
+NTO/TNT (30/70);NTO/TNT (30/70);2,619;2,002;1,847;2,541;0,0;-119;c
+NTO/TNT (50/50);NTO/TNT (50/50);2,310;1,870;2,198;2,474;0,0;-147;c
+NTO/TNT (60/40);NTO/TNT (60/40);2,155;1,803;2,374;2,441;0,0;-161;c
+OCTOL;OCTOL;1,761;2,583;2,374;2,687;0,0;28;c
+ont;octanitroterphenyl;3,049;1,016;1,355;2,711;0,0;33;48
+PAX-41;PAX-41;2,114;2,816;2,109;2,639;0,0;-36;c
+PBX-9007;PBX-9007;1,970;3,218;2,431;2,440;0,0;65;c
+PBX-9010;PBX-9010;1,409;2,480;2,431;2,431;7,6;-80;c
+PBX-9011;PBX-9011;1,729;3,181;2,450;2,607;0,0;-40;c
+PBX-9205;PBX-9205;1,826;3,141;2,485;2,506;0,0;58;c
+PBX-9404;PBX-9404;1,401;2,745;2,565;2,690;1,4;8;c
+PBX-9407;PBX-9407;1,412;2,668;2,539;2,539;4,2;8;c
+PBX-9408;PBX-9408;1,426;2,781;2,574;2,679;1,2;12;c
+PBX9501;PBX9501;1,467;2,850;2,603;2,690;0,0;22;c
+PBX9502;PBX9502;2,305;2,232;2,208;2,208;3,8;-206;c
+PBX9503;PBX9503;2,159;2,289;2,265;2,265;3,8;-175;c
+pent;pentaerythritol tetranitrate;1,582;2,531;1,265;3,796;0,0;-407;8
+PENTOLITE;PENTOLITE;2,332;2,366;1,293;3,219;0,0;-243;c
+PETN/TNT (20/80);PETN/TNT (20/80);2,782;2,267;1,310;2,872;0,0;-144;c
+PETN/TNT (60/40);PETN/TNT (60/40);2,182;2,399;1,287;3,334;0,0;-276;c
+PETN/TNT/RDX (20/30/50);PETN/TNT/RDX (20/30/50);1,916;2,517;2,000;2,902;0,0;-72;c
+pf;1-fluoro-2,4,6-trinitrobenzene;2,596;0,865;1,298;2,596;8,2;-268;8
+PICRATOL;PICRATOL;2,747;2,324;1,479;2,747;0,0;-236;c
+picric;trinitrophenol;2,619;1,309;1,309;3,055;0,0;-224;8
+ppam;n-(2,2-nitropropyl)-n,2,2-trinitro-1-propanamine;1,839;3,066;1,839;3,066;0,0;-170;48
+PRNQ/HMX/CARNAUBA (30/68/2);PRNQ/HMX/CARNAUBA (30/68/2);1,882;4,175;2,658;2,247;0,0;-73;c
+PRNQ/NQ/HMX (34/35/31);PRNQ/NQ/HMX (34/35/31);1,686;4,509;3,113;1,975;0,0;-179;c
+PYX/PE (95/5);PYX/PE (95/5);2,902;1,625;1,682;2,497;0,0;35;c
+rdx;cyclomethylenetrinitramine;1,351;2,701;2,701;2,701;0,0;66;8
+RDX/ESTANE (80/20);RDX/ESTANE (80/20);2,107;3,660;2,199;2,513;0,0;-137;c
+RDX/EVA (80/20);RDX/EVA (80/20);2,291;4,380;2,161;2,363;0,0;66;c
+RDX/EVA (95/5);RDX/EVA (95/5);1,586;3,121;2,566;2,617;0,0;66;c
+RDX/EXON (90/10);RDX/EXON (90/10);1,452;2,646;2,434;2,434;6,9;-30;c
+RDX/GAP (84/16);RDX/GAP (84/16);1,657;3,214;2,708;2,433;0,0;214;4
+RDX/HTPB (80/20);RDX/HTPB (80/20);2,512;4,410;2,180;2,178;0,0;52;c
+RDX/HTPB (82/18);RDX/HTPB (82/18);2,352;4,243;2,228;2,266;0,0;25;c
+RDX/HTPB (85/15);RDX/HTPB (85/15);2,222;3,983;2,310;2,309;0,0;56;c
+RDX/PIB (91/9);RDX/PIB (91/9);1,818;3,578;2,458;2,508;0,0;33;c
+RDX/SYLGARD (85/15);RDX/SYLGARD (85/15);1,529;3,407;2,310;2,487;6,1;-224;3
+RDX/TATB/HTPB (65/20/15);RDX/TATB/HTPB (65/20/15);2,417;3,908;2,235;2,234;0,0;14;c
+RDX/TATB/HTPB (70/15/15);RDX/TATB/HTPB (70/15/15);2,368;3,927;2,253;2,252;0,0;24;c
+RDX/TATB/HTPB (75/10/15);RDX/TATB/HTPB (75/10/15);2,319;3,945;2,272;2,271;0,0;35;c
+RDX/TFNA (65/35);RDX/TFNA (65/35);1,512;2,643;2,263;2,516;7,2;-189;c
+RDX/TNT (30/70);RDX/TNT (30/70);2,563;2,351;1,735;2,660;0,0;-35;c
+RDX/TNT (50/50);RDX/TNT (50/50);2,216;2,451;2,011;2,671;0,0;-6;c
+RDX/TNT (60/40);RDX/TNT (60/40);2,043;2,501;2,149;2,677;0,0;8;c
+RDX/TNT (64/36);RDX/TNT (64/36);1,974;2,521;2,204;2,680;0,0;14;c
+RDX/TNT (65/35);RDX/TNT (65/35);1,957;2,526;2,218;2,680;0,0;16;c
+RDX/TNT (70/30);RDX/TNT (70/30);1,870;2,551;2,287;2,683;0,0;23;c
+RDX/TNT (75/25);RDX/TNT (75/25);1,783;2,576;2,356;2,686;0,0;30;c
+RDX/TNT (77/23);RDX/TNT (77/23);1,749;2,586;2,384;2,688;0,0;33;c
+RDX/TNT (78/22);RDX/TNT (78/22);1,732;2,591;2,398;2,688;0,0;34;c
+RDX/TNT (80/20);RDX/TNT (80/20);1,697;2,601;2,425;2,689;0,0;37;c
+RDX/TNT (90/10);RDX/TNT (90/10);1,524;2,651;2,563;2,695;0,0;52;c
+RDX/VITON (95/5);RDX/VITON (95/5);1,417;2,660;2,566;2,566;3,3;-26;c
+RDX/WAX (94/6);RDX/WAX (94/6);1,697;3,395;2,539;2,539;0,0;41;c
+RDX/WAX (95/5);RDX/WAX (95/5);1,640;3,279;2,566;2,566;0,0;45;c
+RX23;RX23;0,000;6,820;3,822;2,474;0,0;-405;c
+RX26;RX26;1,959;2,722;2,423;2,487;0,0;-76;c
+RX27;RX27;3,004;0,989;1,906;1,906;5,7;158;c
+RX36;RX36;1,866;1,480;2,426;2,426;3,3;183;c
+RX41;RX41;1,341;1,703;2,414;2,817;3,3;-129;c
+RX45;RX45;1,569;2,232;3,680;1,472;3,8;36;c
+RX47;RX47;2,312;1,481;2,167;2,167;5,7;-30;c
+RX48;RX48;2,446;1,186;1,915;2,299;5,8;34;c
+RX52AE;RX52AE;2,149;2,345;1,911;2,579;3,8;-285;c
+schembl;[2-nitro-3-(nitrooxy)-2-[(nitrooxy)methyl][propyl]-nitrate;1,398;2,097;1,398;3,845;0,0;-191;48
+tacot;1,3,7,9-tetranitrobenzotriazolo-[2,1-a]benzotriazole;3,091;1,030;2,061;2,061;0,0;285;8
+tat;1,3,5-triazido-2,4,6-triazine (cyanuric triazide);1,470;0,000;5,879;0,000;0,0;1071;47
+tatb;1,3,5-triamino-2,4,6-trinitrobenzene;2,324;2,324;2,324;2,324;0,0;-143;8
+TATB/KELF (90/10);TATB/KELF (90/10);2,285;2,140;2,092;2,092;7,6;-268;c
+TATB/TNT (30/70);TATB/TNT (30/70);2,855;2,238;1,622;2,546;0,0;-98;c
+tetryl;n-methyl-n-nitro-2,4,6-trinitroaniline;2,438;1,741;1,741;2,786;0,0;28;48
+TKX-50/VITON (95/5);TKX-50/VITON (95/5);0,938;3,312;4,023;1,609;3,3;340;c
+tna;2,4,6-trinitroaniline;2,630;1,753;1,753;2,630;0,0;-78;48
+tnan;2,4,6-trinitroanisole;2,879;2,056;1,234;2,879;0,0;-149;48
+tnb;trinitrobenceno;2,815;1,408;1,408;2,815;0,0;42;48
+tneof;tris(2,2,2-trinitroethyl)orthoformate;1,265;1,265;1,627;3,796;0,0;-232;48
+tnetb;trinitroethyltrinitrobutyrate;1,554;1,554;1,554;3,626;0,0;-307;48
+tnm;tetranitromethane;0,510;0,000;2,040;4,081;0,0;45;47
+TNM/BENZ (76.4/23.6);TNM/BENZ (76.4/23.6);2,202;1,813;1,559;3,118;0,0;70;c
+TNM/NM (0.071/1);TNM/NM (0.071/1);1,429;4,002;1,713;3,426;0,0;-352;c
+TNM/NM (0.25/1);TNM/NM (0.25/1);1,136;2,726;1,817;3,635;0,0;-226;c
+TNM/NM (0.5/1);TNM/NM (0.5/1);0,943;1,886;1,886;3,772;0,0;-142;c
+TNM/NM (60/40);TNM/NM (60/40);1,554;4,993;1,224;3,697;0,0;-684;c
+TNM/NM (70/30);TNM/NM (70/30);1,293;3,745;1,428;3,793;0,0;-502;c
+TNM/NM (80/20);TNM/NM (80/20);1,032;2,497;1,632;3,889;0,0;-320;c
+TNM/NM (90/10);TNM/NM (90/10);0,771;1,248;1,836;3,985;0,0;-137;c
+tnt;2,4,6-trinitrotoluene;3,082;2,201;1,321;2,642;0,0;-78;47
+TNT/FOX-12(50/50);TNT/FOX-12(50/50);2,019;2,774;2,334;2,516;0,0;-242;c
+tntab;trinitrotriazidobenzene;1,785;0,000;3,570;1,785;0,0;803;8
+tntmta;trinitrosotrimethylenetriamine;1,723;3,446;3,446;1,723;0,0;387;48
+TO/NM (14.5/85.5);TO/NM (14.5/85.5);2,502;5,461;1,401;2,801;0,0;-374;c
+ttnh;1,3,4,6-tetranitroglycouril;1,242;0,621;2,484;3,105;0,0;31;48
+X-0341;X-0341;2,259;2,250;2,226;2,226;3,8;-196;c
+X-0342;X-0342;2,212;2,268;2,244;2,244;3,8;-186;c
+X-0343;X-0343;2,166;2,286;2,262;2,262;3,8;-177;c
+X-0344;X-0344;2,074;2,322;2,298;2,298;3,8;-157;c
+</script>
+<script type="text/csv" id="datos-medidas">
+acronimo;densidad_g_cm3;D_m_s;P_kbar;referencia;nota
+abh;1,64;7200;;8;
+abh;1,78;7600;;48;
+AFX902;1,74;8340;290;8;
+bchmx;1,78;8780;;40;
+bchmx;1,79;8650;;4;
+BCHMX/GAP (84/16);1,62;8292;;4;
+BCHMX/PIB (91/9);1,66;8266;;44;
+BCHMX/SYLGARD (85/15);1,58;7858;;3;
+BCHMX/VITON (95/5);1,78;8520;;24;
+BCHMX/VITON (95/5);1,82;8740;;24;
+BCHMX/VITON (97/3);1,79;8650;;3;El 3 % de Viton B de la composición se toma como Viton A en el cálculo
+btf;1,76;8260;;8;
+btf;1,82;;338;2;
+btf;1,84;;345;2;
+btf;1,85;8490;340;8;
+btf;1,86;8490;360;8;
+btf;1,90;8620;;46;
+btnen;1,27;6130;;30;
+btnen;1,41;6880;;30;
+btnen;1,63;7650;;30;
+btnen;1,84;8460;;50;
+btnen;1,87;8500;;30;
+btnen;1,88;;364;29;
+btnen;1,91;8660;;30;
+btnen;1,92;8780;;50;
+btnen;1,93;8657;357,6;55;
+btnen;1,95;8800;;30;
+btnen;1,96;8850;;48;
+BTNEN/BTF (60/40);1,86;8700;;50;
+BTNEN/HMX (30/70);1,91;9020;;50;
+BTNEN/HMX (32/68);1,88;8884;;55;
+BTNEN/RDX (56/44);1,85;8701;;55;
+btneu;1,86;9000;;48;
+bttc;1,85;8060;;48;
+cl-20;1,96;9440;;44;
+cl-20;1,98;9473;;4;
+CL20/GAP (84/16);1,73;8676;;4;
+CL-20/HTPB (91/9);1,84;8850;;9;
+CL-20/HTPB (92/8);1,86;9052;;9;
+CL-20/PIB (91/9);1,77;8594;;44;
+CL20/SYLGARD (85/15);1,66;8277;;3;
+COMP B;1,56;7480;;10;
+COMP B;1,61;7670;;10;
+COMP B;1,67;7868;272;34;
+COMP B;1,67;7690;256,5;34;
+COMP B;1,67;7890;267;34;
+COMP B;1,69;7840;267,5;34;
+COMP B;1,70;7850;283;34;
+COMP B;1,70;7750;272;34;
+COMP B;1,71;8022;293;34;
+COMP B;1,72;7920;295;8;
+COMP B;1,72;7990;;10;
+COMP B;1,73;7980;297,7;34;
+COMP B;1,73;7950;263;34;
+COMP B;1,73;7886;275;34;
+COMP B;1,73;8000;300;34;
+COMP C3;1,60;7630;;8;
+COMP C4;1,66;8370;;8;
+daaf;1,69;7930;306;17;
+DAAF/HMX/VITON (45/50/5);1,72;8120;;35;
+DAAF/HMX/VITON (60/35/5);1,70;7970;;35;
+DAAF/HMX/VITON (80/15/5);1,67;7760;;35;
+DAAF/RDX/VITON (60/35/5);1,67;7910;;35;
+DAAF/RDX/VITON (80/15/5);1,66;7760;;35;
+DAAF/VITON (95/5);1,65;7660;;35;
+datb;1,78;7600;251;8;
+datb;1,79;7520;259;10;
+datb;1,79;7585;257;34;
+datb;1,80;7600;251;8;
+datb;1,84;7690;;48;
+degn;1,38;6760;;8;
+degn;1,38;6600;;48;
+dina;1,00;5950;;33;
+dina;1,36;7000;;16;
+dina;1,48;7400;;16;
+dina;1,55;7580;;16;
+dina;1,60;7720;;23;
+dina;1,64;7800;;16;
+dina;1,67;8000;;48;
+dipam;1,76;7400;;8;
+dipam;1,79;7500;;48;
+dipetn;1,63;7530;;48;
+dipicrylamine;1,60;7140;;48;
+dmtnb;1,60;6820;;48;
+dmttp;1,60;6800;;48;
+dnaf;1,77;9100;;47;
+dnaf;1,88;9450;;47;
+dnaf;1,94;9700;;21;
+DNAN/RDX/NTO (40/20/40);1,64;7190;220;53;
+dnb;1,49;6100;;48;
+dndmo;1,52;7100;;48;
+dnff;1,86;8930;;35;
+dnmt;1,56;7850;;35;
+DNMT/HMX (49.5/50.5);1,73;8390;;35;
+dnp;1,75;8100;;35;
+dnq;1,88;9200;;56;
+dntfx;1,96;9660;;56;
+dp12;1,26;5970;125;8;
+edad;1,30;6660;;33;
+edad;1,60;7670;;48;
+EDC-11;1,78;8213;315;14;
+EDC-24;1,78;8710;;14;
+edna;1,66;8240;;48;
+etdn;1,48;7300;;48;
+etn;1,65;7940;;32;
+etn;1,68;7887;;51;
+etn;1,70;8027;;32;
+etn;1,70;7994;;51;
+explosive d;1,48;6700;;8;
+explosive d;1,55;6850;;8;
+explosive d;1,63;7150;;48;
+fefo;1,59;7500;250;8;
+fefo;1,61;7450;245;8;
+FM1;1,51;6570;190;8;
+fox-12;1,67;7970;261,1;20;
+fox-7;1,78;8375;284;54;
+fox-7;1,78;8405;292;54;
+fox-7;1,89;8870;;56;
+FOX-7/EVA (95.1/4.9);1,69;8110;251;26;
+FOX-7/EVA (95/5);1,65;7730;241;26;
+FOX-7/TNT (30/70);1,62;7060;;52;
+FOX-7/TNT (60/40);1,70;7600;;52;
+FOX-7/VITON (95/5);1,85;8400;;35;
+FOX-7/WAX (98.5/1.5);1,76;8335;;1;
+H2O2/H2O (90,5/9,5);1,39;6140;;37;Con H2O(l) en lugar de H2O(g): D KJ = 6482 m/s y D DEoS = 6266 m/s
+ha;1,20;7320;;19;
+hac;1,13;7570;166;39;
+HAC/W (60/40);1,09;6270;;39;
+HAC/W (62/38);1,09;6350;;39;
+HAC/W (69/31);1,10;6630;;39;
+HAC/W (78/26);1,11;7070;;39;
+HAC/W (88/12);1,12;7390;;39;
+HAC/W (93/7);1,12;7470;;39;
+HAC/W (98/2);1,13;7540;;39;
+hco;1,79;8520;;33;
+hmx;1,00;5800;110;8;
+hmx;1,18;6670;155;8;
+hmx;1,20;6580;160;8;
+hmx;1,40;7300;210;8;
+hmx;1,60;7910;280;8;
+hmx;1,72;8480;;29;
+hmx;1,77;8500;323;38;
+hmx;1,80;;361;2;
+hmx;1,81;8780;;29;
+hmx;1,88;9050;;50;
+hmx;1,89;9100;405;8;
+hmx;1,89;9110;390;8;
+hmx;1,90;9110;393;31;
+hmx;1,90;9150;;48;
+HMX/EXON (91/9);1,83;8665;343;14;
+HMX/GAP (84/16);1,64;8384;;4;
+HMX/HN (75/25);1,86;9100;;14;
+HMX/PIB (91/9);1,67;8318;;44;
+HMX/SYLGARD (85/15);1,59;7936;;3;
+HMX/TATB/VITON (10/80/10);1,84;7400;245;5;
+HMX/TATB/VITON (20/70/10);1,84;7410;253;5;
+HMX/TATB/VITON (30/60/10);1,82;7640;260;5;
+HMX/TATB/VITON (40/50/10);1,83;7730;278;5;
+HMX/TATB/VITON (50/40/10);1,83;7910;290;5;
+HMX/TATB/VITON (60/30/10);1,83;8120;300;5;
+HMX/TATB/VITON (70/20/10);1,83;8190;304;5;
+HMX/TATB/VITON (80/10/10);1,84;8240;312;5;
+HMX/TNT (60/40);1,60;7360;216;38;
+HMX/TNT (60/40);1,63;7550;226;38;
+HMX/TNT (60/40);1,67;7590;241;38;
+HMX/TNT (60/40);1,70;7680;253;38;
+HMX/TNT (60/40);1,75;8000;;52;
+HMX/TNT (60/40);1,80;8160;320;8;
+HMX/TNT (70/30);1,60;7520;227;38;
+HMX/TNT (70/30);1,64;7680;243;38;
+HMX/TNT (70/30);1,68;7810;257;38;
+HMX/TNT (70/30);1,70;7900;267;38;
+HMX/TNT (70/30);1,77;8192;295;45;
+HMX/TNT (75/25);1,82;8550;306,5;34;
+HMX/TNT (75/25);1,81;8480;;8;
+HMX/TNT (78/22);1,82;;342;8;
+HMX/TNT (80/20);1,61;7730;242;38;
+HMX/TNT (80/20);1,64;7820;251;38;
+HMX/TNT (80/20);1,68;7950;265;38;
+HMX/TNT (80/20);1,71;8050;278;38;
+HMX/TNT (80/20);1,82;8523;331;45;
+HMX/TNT (89/11);1,84;8778;352;45;
+HMX/TNT (90/10);1,60;7850;247;38;
+HMX/TNT (90/10);1,65;8000;266;38;
+HMX/TNT (90/10);1,71;8200;288;38;
+HMX/TNT (90/10);1,75;8320;303;38;
+hn;1,63;8691;;14;
+hnab;1,60;7310;205;8;
+hnb;1,97;9340;430;8;
+hnb;1,97;9300;420;55;
+hnb;1,97;9335;400;34;
+hnb;2,00;9500;;46;
+hnbp;1,60;7100;;48;
+hnetn;1,86;7580;;46;
+hns;1,00;5100;73;8;
+hns;1,20;5740;115;8;
+hns;1,40;6340;160;8;
+hns;1,60;6800;;8;
+hns;1,66;7030;215;8;
+hns;1,70;7000;210;38;
+hns;1,70;7000;;8;
+hns;1,74;7130;;48;
+HZ/HN (21/79);1,44;8600;;14;
+HZ/HN (70/30);1,14;8025;;14;
+IMX-104;1,72;7705;;36;
+IMX-104;1,76;7714;;43;
+ipn;1,04;5400;;48;
+LLM-105/VITON (95/5);1,78;7980;;35;
+LLM-175/VITON (95/5);1,65;7730;;35;
+LX-01;1,24;6840;;8;
+LX-01;1,31;;156;10;
+LX-04;1,86;8460;350;8;
+LX-04;1,87;8480;320;13;
+LX-04;1,87;8480;345;34;
+LX-04;1,87;8540;;10;
+LX-07;1,85;8590;377,3;34;
+LX-07;1,87;8640;;8;
+LX-09;1,86;8820;366,3;34;
+LX-09;1,84;8810;377;8;
+LX-10;1,84;8810;372;34;
+LX-10;1,86;8820;375;8;
+LX-10;1,87;8850;375;10;
+LX-11;1,86;8320;;8;
+LX-14;1,81;8760;;14;
+LX-14;1,83;8800;370;8;
+LX-14;1,84;8830;370;8;
+LX-14;1,87;8840;;9;
+LX-15;1,58;6840;;8;
+LX-17;1,91;7630;260;8;
+manitrol;1,75;8260;;48;
+md;1,73;9000;;48;
+MEN-II;1,02;5490;;8;
+metn;1,46;7180;;48;
+nag;1,65;8600;;48;
+ng;1,59;7650;253;10;
+ng;1,59;7580;;14;
+ng;1,60;7700;253;8;
+ng;1,60;7740;;48;
+nm;1,13;6250;128;31;
+nm;1,13;6250;133;31;
+nm;1,13;6370;125;34;
+nm;1,13;6280;120;8;
+nm;1,13;6350;125;8;
+nm;1,13;6299;134;34;
+nm;1,14;6370;;48;
+nmet;1,21;6750;;48;
+no;1,30;5620;103;14;
+nona;1,70;7400;;8;
+nona;1,78;7560;;48;
+nq;1,00;5460;;33;
+nq;1,40;;158;18;
+nq;1,51;7540;;15;
+nq;1,55;7650;;8;
+nq;1,62;7930;;8;
+nq;1,63;7980;;15;
+nq;1,63;;256;29;
+nq;1,64;7940;;29;
+nq;1,65;7980;;29;
+nq;1,70;8200;;48;
+nq;1,72;;245;8;
+nq;1,78;8590;;8;
+NQ/ESTANE (95/5);1,70;8280;268;14;
+NQ/TNT(35/65);1,66;;212;18;
+NQ/TNT(50/50);1,67;;221;18;
+NQ/TNT(50/50);1,66;7400;;18;
+NQ/TNT(50/50);1,64;7280;;18;
+NQ/TNT(50/50);1,64;7620;;18;
+NQ/TNT(50/50);1,64;7430;;18;
+NQ/TNT(80/20);1,69;7833;;18;
+NQ/TNT(90/10);1,70;8022;;18;
+NQ/TNT(95/5);1,69;8056;;18;
+nto;1,00;5269;;33;
+nto;1,80;8020;;35;
+nto;1,83;8090;;35;
+nto;1,86;8200;;35;
+nto;1,87;8180;;35;
+nto;1,87;8220;;35;
+NTO/RDX/TNT (50/12/38);1,79;7660;265;22;
+NTO/TNT (30/70);1,64;6900;;52;
+NTO/TNT (50/50);1,71;7370;226;22;
+NTO/TNT (60/40);1,69;7300;;52;
+NTO/TNT (60/40);1,78;7840;256;22;
+OCTOL;1,81;8476;343;14;
+OCTOL;1,81;8450;338;8;
+ont;1,80;7330;;48;
+PAX-41;1,70;7830;;35;
+PBX-9007;1,64;8090;;8;
+PBX-9007;1,60;;265;10;
+PBX-9010;1,78;8363;319;55;
+PBX-9010;1,78;8370;328;8;
+PBX-9011;1,77;8500;324;8;
+PBX-9205;1,67;8170;;8;
+PBX-9404;1,84;8800;365;14;
+PBX-9404;1,84;8800;375;8;
+PBX-9407;1,60;7910;287;8;
+PBX-9408;1,84;8787;;14;
+PBX9501;1,83;8802;;7;
+PBX9501;1,84;8830;;8;
+PBX9502;1,91;7710;;8;
+PBX9502;1,90;7710;289;10;
+PBX9503;1,90;7710;;8;
+pent;1,23;6370;139;8;
+pent;1,23;6364;143,2;25;
+pent;1,26;6590;160;8;
+pent;1,38;6910;173;34;
+pent;1,45;7178;207,4;25;
+pent;1,45;7180;208;8;
+pent;1,50;7480;240;8;
+pent;1,53;7490;225;34;
+pent;1,60;7737;263,7;34;
+pent;1,60;7900;;10;
+pent;1,60;7750;266;8;
+pent;1,66;7926;;51;
+pent;1,67;7980;300;10;
+pent;1,70;8070;307;8;
+pent;1,70;8082;302,1;25;
+pent;1,76;8260;;10;
+pent;1,76;8270;310;8;
+pent;1,76;8270;337;8;
+pent;1,76;8263;314,3;25;
+pent;1,77;8300;335;14;
+PENTOLITE;1,64;7530;;8;
+PENTOLITE;1,64;7520;256,3;34;
+PENTOLITE;1,64;7520;252;34;
+PENTOLITE;1,65;7465;;14;
+PENTOLITE;1,66;7448;241;34;
+PENTOLITE;1,68;7650;251;8;
+PENTOLITE;1,68;7520;;10;
+PENTOLITE;1,70;7530;;8;
+PENTOLITE;1,71;7750;;8;
+PETN/TNT (20/80);1,59;6980;180;45;
+PETN/TNT (60/40);1,65;7530;242;45;
+PETN/TNT (60/40);1,67;7525;231;45;
+PETN/TNT (60/40);1,68;7610;248;45;
+PETN/TNT/RDX (20/30/50);1,71;7890;266,5;45;
+pf;1,83;7290;270;8;
+PICRATOL;1,63;6970;;8;
+picric;1,60;7100;;8;
+picric;1,71;7350;;48;
+picric;1,71;7260;;8;
+picric;1,76;7570;;8;
+ppam;1,73;8100;;48;
+PRNQ/HMX/CARNAUBA (30/68/2);1,64;7900;;35;
+PRNQ/NQ/HMX (34/35/31);1,59;7710;;35;
+PYX/PE (95/5);1,56;7097;;14;
+rdx;1,00;5981;;14;
+rdx;1,00;6100;89;8;
+rdx;1,00;6030;108;38;
+rdx;1,07;6260;116;34;
+rdx;1,10;6180;122;8;
+rdx;1,10;6115;112,7;34;
+rdx;1,17;6648;134,4;34;
+rdx;1,20;6770;152;8;
+rdx;1,22;6609;148,9;34;
+rdx;1,29;7000;164;34;
+rdx;1,29;7036;166,2;38;
+rdx;1,29;7000;166;8;
+rdx;1,40;7460;213;8;
+rdx;1,46;7600;211;8;
+rdx;1,46;7600;208;34;
+rdx;1,46;7626;209,8;38;
+rdx;1,59;8077;259;38;
+rdx;1,60;8250;;10;
+rdx;1,60;8130;263;8;
+rdx;1,66;8240;;8;
+rdx;1,71;;314;2;
+rdx;1,72;8460;313;8;
+rdx;1,72;8528;310;38;
+rdx;1,72;8460;308,5;34;
+rdx;1,76;8622;325;34;
+rdx;1,77;8700;338;8;
+rdx;1,80;8750;341;8;
+rdx;1,80;8754;347;31;
+rdx;1,80;8800;;48;
+rdx;1,80;;350;31;
+rdx;1,80;;385;31;
+RDX/ESTANE (80/20);1,20;6290;;28;
+RDX/EVA (80/20);1,28;6500;;28;
+RDX/EVA (95/5);1,56;7630;;22;
+RDX/EVA (95/5);1,63;8248;269;26;
+RDX/EXON (90/10);1,79;8404;320;14;
+RDX/GAP (84/16);1,59;8074;;4;
+RDX/HTPB (80/20);1,43;7200;;28;
+RDX/HTPB (82/18);1,52;7526;;4;
+RDX/HTPB (85/15);1,43;7200;;28;
+RDX/PIB (91/9);1,61;8055;;44;
+RDX/SYLGARD (85/15);1,54;7682;;3;
+RDX/TATB/HTPB (65/20/15);1,49;7100;;28;
+RDX/TATB/HTPB (70/15/15);1,47;7120;;28;
+RDX/TATB/HTPB (75/10/15);1,45;7150;;28;
+RDX/TFNA (65/35);1,75;8220;324;14;
+RDX/TNT (30/70);1,64;7230;;52;
+RDX/TNT (50/50);1,63;7660;231;8;
+RDX/TNT (50/50);1,65;7540;251;45;
+RDX/TNT (60/40);1,49;7195;192;38;
+RDX/TNT (60/40);1,52;7250;200;38;
+RDX/TNT (60/40);1,54;7300;206;38;
+RDX/TNT (60/40);1,59;7415;219;38;
+RDX/TNT (60/40);1,68;7640;;52;
+RDX/TNT (60/40);1,72;7890;287;8;
+RDX/TNT (60/40);1,72;7840;287;22;
+RDX/TNT (60/40);1,73;;268;31;
+RDX/TNT (60/40);1,73;7977;275;31;
+RDX/TNT (60/40);1,73;;292;31;
+RDX/TNT (60/40);1,74;8090;;8;
+RDX/TNT (60/40);1,79;8130;309;45;
+RDX/TNT (64/36);1,71;8030;294;14;
+RDX/TNT (65/35);1,72;8040;292;8;
+RDX/TNT (70/30);1,49;7290;197;38;
+RDX/TNT (70/30);1,52;7370;207;38;
+RDX/TNT (70/30);1,55;7460;216;38;
+RDX/TNT (70/30);1,59;7580;227;38;
+RDX/TNT (70/30);1,59;7580;216;45;
+RDX/TNT (70/30);1,73;8060;;8;
+RDX/TNT (75/25);1,62;7950;265;8;
+RDX/TNT (75/25);1,74;8200;316;10;
+RDX/TNT (75/25);1,76;8300;323,3;34;
+RDX/TNT (75/25);1,76;8300;316;8;
+RDX/TNT (77/23);1,74;8250;313;8;
+RDX/TNT (77/23);1,75;8274;316;34;
+RDX/TNT (77/23);1,76;8290;313;34;
+RDX/TNT (78/22);1,76;8310;317;8;
+RDX/TNT (80/20);1,50;7500;210;38;
+RDX/TNT (80/20);1,53;7570;222;38;
+RDX/TNT (80/20);1,56;7675;231;38;
+RDX/TNT (80/20);1,60;7745;242;38;
+RDX/TNT (90/10);1,51;7570;217;38;
+RDX/TNT (90/10);1,55;7740;231;38;
+RDX/TNT (90/10);1,59;7840;247;38;
+RDX/TNT (90/10);1,61;7910;256;38;
+RDX/VITON (95/5);1,76;8424;;44;
+RDX/WAX (94/6);1,66;8380;;24;
+RDX/WAX (95/5);1,64;8100;;24;
+RX23;1,42;8640;258;8;
+RX26;1,84;8240;340;8;
+RX27;1,64;6930;200;8;
+RX36;1,83;8510;335;8;
+RX41;1,86;8810;350;8;
+RX45;1,75;7710;250;8;
+RX47;1,82;7660;260;8;
+RX48;1,85;7760;263;8;
+RX52AE;1,78;7570;;10;
+schembl;1,64;8190;;48;
+tacot;1,85;7250;;8;
+tat;1,02;5500;;41;
+tat;1,50;7300;;27;
+tat;1,54;7500;;11;
+tatb;1,83;7580;260;8;
+tatb;1,85;7660;259;8;
+tatb;1,88;7760;;8;
+tatb;1,90;7860;315;14;
+tatb;1,94;7990;;48;
+TATB/KELF (90/10);1,91;7630;;14;
+TATB/TNT (30/70);1,65;6930;;52;
+tetryl;1,20;6340;;8;
+tetryl;1,36;6680;142;8;
+tetryl;1,44;6875;;10;
+tetryl;1,61;7580;226;8;
+tetryl;1,68;7500;239;8;
+tetryl;1,70;7560;;48;
+tetryl;1,71;7850;;8;
+tetryl;1,73;7720;;8;
+TKX-50/VITON (95/5);1,77;8690;;35;
+tna;1,72;7300;;48;
+tnan;1,61;6800;;48;
+tnb;1,69;7350;;48;
+tneof;1,80;8160;;48;
+tnetb;1,23;6280;;49;
+tnetb;1,33;6640;;49;
+tnetb;1,39;6860;;49;
+tnetb;1,45;7090;;42;
+tnetb;1,48;7180;;49;
+tnetb;1,50;7240;;42;
+tnetb;1,54;7390;;42;
+tnetb;1,55;7400;;42;
+tnetb;1,56;7450;;42;
+tnetb;1,58;7550;;42;
+tnetb;1,60;7700;;42;
+tnetb;1,61;7740;;42;
+tnetb;1,65;7870;;42;
+tnetb;1,67;7960;;42;
+tnetb;1,68;7990;;49;
+tnetb;1,70;8050;;42;
+tnetb;1,71;8100;;49;
+tnetb;1,74;8210;;42;
+tnetb;1,76;8290;;42;
+tnetb;1,77;8310;;42;
+tnetb;1,78;8300;;48;
+tnetb;1,78;8260;;42;
+tnetb;1,78;8460;;10;
+tnetb;1,79;8270;;34;
+tnm;1,64;6360;159;8;
+tnm;1,64;6480;165;14;
+tnm;1,65;6450;155;8;
+TNM/BENZ (76.4/23.6);1,36;6850;;14;
+TNM/NM (0.071/1);1,20;6570;138;14;
+TNM/NM (0.25/1);1,31;6880;156;14;
+TNM/NM (0.5/1);1,40;6780;168;14;
+TNM/NM (60/40);1,15;6360;132;31;
+TNM/NM (70/30);1,24;6790;160;6;
+TNM/NM (80/20);1,35;6790;180;6;
+TNM/NM (90/10);1,48;6760;187;6;
+tnt;1,00;5111;64;38;
+tnt;1,00;5000;67;8;
+tnt;1,33;6076;;38;
+tnt;1,36;6200;124;8;
+tnt;1,38;6212;;31;
+tnt;1,42;6363;;31;
+tnt;1,45;;161;38;
+tnt;1,45;6500;144;8;
+tnt;1,54;6736;;34;
+tnt;1,57;6814;;34;
+tnt;1,58;6880;184;34;
+tnt;1,59;6872;;10;
+tnt;1,59;6940;202;38;
+tnt;1,59;6950;;34;
+tnt;1,59;6940;176,5;10;
+tnt;1,60;6700;189;53;
+tnt;1,61;6842;;34;
+tnt;1,62;6883;;10;
+tnt;1,63;;210;34;
+tnt;1,63;7070;205;8;
+tnt;1,63;6940;190;34;
+tnt;1,63;7070;205;34;
+tnt;1,64;6940;;48;
+tnt;1,64;6930;210;8;
+tnt;1,64;6950;190;31;
+tnt;1,64;6958;192;31;
+tnt;1,64;;195;53;
+tnt;1,64;;217;14;
+TNT/FOX-12(50/50);1,65;7120;221;18;
+tntab;1,74;8580;;8;
+tntmta;1,49;7300;;14;
+tntmta;1,57;7800;;48;
+TO/NM (14.5/85.5);1,09;5840;100;14;
+ttnh;2,01;9150;;48;
+X-0341;1,90;7816;;7;
+X-0342;1,90;7866;;7;
+X-0343;1,90;7915;;7;
+X-0344;1,89;8046;;7;
+</script>
+<script type="text/csv" id="datos-referencias">
+clave;referencia
+1;A. Belaada and W. A. Trzciński, 1,1-Diamino-2,2-dinitroethene (DADNE, FOX-7) – Properties and Formulations (a Review), Cent. Eur. J. Energ. Mater. 2016, 2(13), 527–544.
+2;A. Dolgoborodov, M. Brajnikov, M. Makhov, N. Safronov, V. Kirilenko, Detonation parameters of pressed charges of benzotrifuroxane. Combust. Explos. Shock Waves 2013, 49, 723–730.
+3;A. Elbeih, M. M. Mohamed, T. Wafy, Sensitivity and detonation characteristics of selected nitramines bonded by sylgard binder, Propellants Explos. Pyrotech. 2016, 41(6), 1044–1049.
+4;A. K. Hussein, A. Elbeih, S. Zeman, The effect of glycidyl azide polymer on the stability and explosive properties of different interesting nitramines. RSC Adv. 2018, 8,17272-17278.
+5;A. Singh, M. Kumar, P. Soni, M. Singh, A. Srivastava, Mechanical and explosive properties of plastic bonded explosives based on mixture of HMX and TATB. Def. Sci. J. 2013, 63(6), 622-629.
+6;A. V. Utkin, V. M. Mochalova, A. M. Astakhov, V. E. Rykova, S. A. Koldunov, Structure of detonation waves in mixtures of tetranitromethane with nitrobenzene and methanol. Combust. Explos. Shock Waves 2020, 56, 556–565.
+7;A. W. Campbell, H. L. Flaugh, A. Popolato, A. J. B. Ramsay, Customized explosives based on plastic-bonded mixtures to TATB and HMX, Seventh Symposium (International) on Detonation, Annapolis, 19 Jun 1981, Los Alamos National Lab. (LANL), MD, USA 1981.
+8;B. C. McGee, M. L. Hobbs, M. R. Baer, Exponential 6 Parameterization for the JCZ3-EOS, Report SAND98-1191, Sandia National Laboratories, Albuquerque, NM, USA 1998.
+9;B. Le Roux, M. Golfier, M. Rat, S. Lecume, Development of a cast plastic bonded explosive with high CL20 content, Insensitive munitions & energetic materials technology symposium, Bristol, 24-28 april 2006, NDIA, MSIAC and IMEMG, UK 2006.
+10;B. M. Dobratz, P. C. Crawford, LLNL Explosives: Handbook Properties of Chemical Explosives and Explosive Simulants, Lawrence Livermore National Laboratory, California, CA, USA 1985.
+11;B. T. Fedoroff, O. E. Sheffield, Encyclopedia of explosives and related items, PATR 2700, Vol. 2, p. B270, Picatinny Arsenal, Dover, NJ, USA 1962.
+12;B. T. Fedoroff, O. E. Sheffield, Encyclopedia of explosives and related items, PATR 2700, Vol. 5, p. E124, Picatinny Arsenal, Dover, NJ, USA 1962.
+13;C. M. Tarver, Ignition and growth reactive flow modeling of detonating LX-04 using recent and older experimental data, AIP Conference Proceedings 1979, 100042 (2018)
+14;C.L. Mader, Numerical Modeling of Explosives and Propellants, Third Edition, CRC Press, 2008.
+15;D. Price, A. R. Clairmont Jr.,(1968), The Response of Nitroguanidine to a Strong Shock, NOLTR 67-169, US Naval Ordnance Laboratory, White Oak, MD, USA 1968.
+16;D. Price, The detonation velocity-loading density relation for selected explosives and mixtures of explosives, J. Energ. Mater. 1983, 1(1), 55-82.
+17;E.G. Francois, D.E. Chavez, J.T. Mang, V.E. Sanders, J.M. Lloyd, Shock sensitivity of Diaminoazoxyfurazan (DAAF) using an instrumented Small Scale Gap Test, LA-UR-08-07858, 40th International Conference of ICT, Los Alamos National Laboratories, Los Alamos, NM, USA, 2009
+18;E-C Koch, Insensitive high explosives: IV. Nitroguanidine — Initiation & detonation, Def. Technol. 2019, 15(4), 467-487.
+19;G. S. Yakovleva, R. K. Kurbangalina, L. N. Stesik, Rate of detonation of hydrazonium azide. Combust. Explos. Shock Waves 1974, 10, 233-235.
+20;H. Östmark, A. Helte, T.E. Carlsson, N-guanylurea-dinitramide (FOX-12): A new extremely insensitive energetic material for explosives applications, Thirteenth International Detonation Symp., Norfolk, 23-28 Jul 2006, Office of Naval Research, VA, USA 2006.
+21;I. Zhukov, G. Kozak, Calculation of thermochemical and explosive characteristics of furoxanes. Central Eur. J. Energ. Mater. 2008, 5(34), 45-54.
+22;J. P. Lu, Evaluation of the Thermo Chemical Code Cheetah 2.0 for Modeling Explosives Performance. Report DSTO-TR-1199, Aeronautical and Maritime Research Laboratory, Melbourne, AU 2001.
+23;J. R. Stine, On predicting properties of explosives – detonation velocity. J. Energ. Mater. 1990, 8(1-2), 41-73.
+24;J. Rećko, R. Lewczuk, L. Szymańczyk, S. Zeman, Study on explosive properties of BCHMX. Proceedings of the 22nd Seminar on New Trends in Research of Energetic Materials : NTREM, Pardubice, 10-12 April 2019, University of Pardubice, CZ 2019.
+25;L. G. Green, E. L. Lee, Detonation pressure measurements on PETN, Proceedings of the 13th International Detonation Symposium, Norfolk, VA, United States 2006, pp. 1144-1150.
+26;M. A. Daniel, P. J. Davies, I. J. Lochert, FOX-7 for Insensitive Boosters, Report DSTO-TR-2449, Defence Science and Technology Organisation, Weapons Systems DIV, Edinburgh, AU 2010.
+27;M. A. Ilyushin, I. V. Tselinsky, I. V Shugalei, Environmentally friendly energetic materials for initiation devices. Cent. Eur. J. Energ. Mater. 2012, 9(4), 293-327.
+28;M. D. Joseph, S. K. Jangid„ R. S. Satpute, B. G. Polke, T. Nath, S. N. Asthana, A. S. Rao, Studies on Advanced RDX/TATB-Based Low Vulnerable Sheet Explosives with HTPB Binder, Propellants Explos. Pyrotech. 2009, 34, 326–330.
+29;M. F. Gogulya, M. N. Makhov, A. Yu. Dolgoborodov, M. A. Brazhnikov, V. I. Arkhipov, V. G. Shchetinin, Mechanical sensitivity and detonation parameters of aluminized explosives. Combust. Explos. Shock Waves 2004, 40, 445-457.
+30;M. F. Gogulya, M. N. Makhov, M. A. Brazhnikov, A. Yu. Dolgoborodov, Detonation velocity of BTNEN/Al. Combust. Explos. Shock Waves 2006, 42, 480-485.
+31;M. J. Kamlet, J. M. Short, The chemistry of detonations. VI. A Rule for Gamma as a criterion for choice among conflicting detonation pressure measurements, Combust. Flame 1980, 38, 221-230.
+32;M. Künzel, R. Matyáš, O. Vodochodský, J. Pachman, Explosive properties of melt cast erythritol tetranitrate (ETN). Cent. Eur. J. Energ. Mater. 2017, 14(2), 418-429.
+33;N. V. Kozyrev, Reparametrization of the BKW equation of state for CHNO explosives which release no condensed carbon upon detonation. Cent. Eur. J. Energ. Mater. 2015, 12(4), 651-669.
+34;P. Cooper, Explosives Engineering, Wiley-VCH, NY, USA 1996.
+35;P. Samuels, K. Spangler, D. Iwaniuk, R. Cornell, E. L. Baker, L. I. Stiel, Detonation performance analyses for recent energetic molecules, AIP Conference Proceedings 1979, 2018, 150033.
+36;R. E. Cornell, E. T. Wrobel, An experimental investigation of corner‐turning performance in a large double cylinder of highly‐insensitive explosive. Propellants Explos. Pyrotech. 2021, 46, 378-388.
+37;R. Engelke, S. A. Sheffield, L. L. Davis, Experimental and Predicted Detonation Parameters for Liquid-Phase H202/H20 Mixtures, J. Phys. Chem. 2000, 104, 6894-6898.
+38;R. JeremiĆ, J. Bogdanov, Development of a new model for the calculation of the detonation parameters of high explosives, J. Serb. Chem. Soc. 2012, 77-3, 371–380.
+39;R. K. Kurbangalina, E. A. Patskov, L. N. Stesik, G. Yakovleva, Detonation of liquid hydrazoic acid and its aqueous solutions. J. Appl. Mech. Tech. Phys. 1970, 11, 672-677.
+40;R. Lewczuk, P. Koślik, J. Rećko, Performance of BCHMX in small charges. Propellants Explos. Pyrotech. 2020, 45, 581-586.
+41;R. Meyer, J. Köhler, A. Homburg, Explosives, Wiley-VCH Verlag GmbH, Weinheim, 2007.
+42;S. A. Kolesnikov, A. V. Utkin, Nonclassical steady-state detonation regimes in pressed TNETB. Combust. Explos. Shock Waves 2007, 43, 710–716.
+43;S. W. Vincent, S. I. Jackson, C. Chiquete, M. Short, The geometric scaling of IMX-104 explosive: Detonation velocity versus charge size for cylindrical rate sticks and slab tests, in: Proc. 15th International Detonation Symposium (Eds.: J. Carney and J. Maienschein), Office of Naval Research, 2015, p. 534.
+44;S. Zeman, A. Elbeih, Z. Akštein. Preliminary study on several plastic bonded explosives based on cyclic nitramines. Chin. J. Energ. Mater. 2011, 19 (1), 8-12.
+45;V. Džingalašević, G. Antić, D. Mlađenović, Ratio of detonation pressure and critical pressure of high explosives with different compounds. Sci. Tech. Rev. 2004, 3-4, 72-76.
+46;V. I. Pepekin, B. L. Korsunskii, Y. N. Matyushin, Explosive properties of furoxanes. Combust. Explos. Shock Waves 2008, 44, 110-114.
+47;V. I. Pepekin, Limiting detonation velocities and limiting propelling powers of organic explosives. Dokl. Phys. Chem. 2007, 414, 159-161.
+48;V. I. Pepekin, S. A. Gubin, Methods of calculating the detonation parameters of explosives, Khimicheskaya fizika 2003, 22(9), 72–97. [in Russian]
+49;V. M. Mochalova, A. V. Utkin, A. V. Anan’in, Effect of the degree of dispersion on the detonation wave structure in pressed TNETB. Combust. Explos. Shock Waves 2007, 43, 575–579.
+50;V. Pepekin, Development of High Efficiency Energetic Explosives, 22nd International Pyrotechnics Seminar, Fort Collins, 15-19 July 1996, The International Pyrotechnics Society, Colorado, USA 1996.
+51;V. W. Manner, D. N. Preston, B. C. Tappan, V. E. Sanders, G. W. Brown, E. Hartline, B. Jensen, Explosive performance properties of erythritol tetranitrate (ETN). Propellants Explos. Pyrotech. 2015, 40(4), 460-462.
+52;V. S. Mishra, S. R. Vadali, A. L. Bhagat, R. K. Garg, V. M. Kugaonkar, S. Raman, R. K. Sinha, S. Asthana, Studies on NTO-, FOX-7- and DNAN-based melt cast formulations. Cent. Eur. J. Energ. Mater. 2017, 14, 403–417.
+53;W. A. Trzcinski, S. Cudzilo, S. Dipak, M. Nita, A comparison of the sensitivity and performance characteristics of melt-pour explosives with TNT and DNAN binder. Cent. Eur. J. Energ., Mat. 2014, 11: 445-455
+54;W. A. Trzciński, S. Cudziło, Z. Chyłek, L. Szymańczyk, Detonation properties of 1,1-diamino-2,2-dinitroethene (DADNE). J. Hazard. Mater. 2008, 157 (2-3): 605-612.
+55;W. Xiong, A simple method for calculating detonation parameters of explosives, J. Energ. Mater. 1985, 3(4), 263-277.
+56;Y. A. Bogdanova, S. A. Gubin, B. L. Korsunskii, V. I. Pepekin, Detonation characteristics of powerful insensitive explosives. Combust. Explos. Shock Waves 2009, 45, 738-743.
+57;Y. A. Bogdanova, S. A. Gubin, A. A. Anikeev, S. B. Victorov, Thermodynamic modelling of detonation H-N-O high explosives, J. Phys.: Conf. Ser. 2015, 751, 012018.
+c;calculated value
+</script>
+
+<script id="modelo">
+/* Núcleo de cálculo: réplica de deos.py. Sin DOM. */
+const DEoS=(()=>{
+  const MWI=[12.0111,1.0079,14.0067,15.9994];                       // C, H, N, O
+  // productos: H2O, CO2, C, O2, H2, N2
+  const MWP=[2*MWI[1]+MWI[3],MWI[0]+2*MWI[3],MWI[0],2*MWI[3],2*MWI[1],2*MWI[2]];
+  const HP=[-57.8,-94.05,10,0,0,0], COV=[75,123,18,72,43,112], GAMo=1.23, F=4184;
+  const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+  function tipo(C,H,O,W){
+    if(W!==0)return 0;
+    if(O-H/2-2*C>=0)return 1;
+    if(O-H/2-C>0)return 2;
+    if(O-H/2>0)return 3;
+    return C>=O?4:5;
+  }
+  function productos(C,H,N,O){
+    const h2o=Math.min(O,H/2), co2=Math.min(0.5*O-0.5*h2o,C);
+    return [h2o,co2,C-co2,(O-2*co2-h2o)*0.5,0.5*(H-2*h2o),N/2];
+  }
+  function calcular({rho,C,H,N,O,W,HR}){
+    const p=productos(C,H,N,O), mwp=dot(p,MWP);
+    if(!(mwp>0))throw new Error('Introduce la composición: al menos un elemento C, H, N u O.');
+    const mw=mwp/(1-W/100), q=-(dot(p,HP)*1000/mw-HR);
+    if(!(q>0))throw new Error('El calor de detonación sale negativo o nulo: revisa la composición y ΔH°.');
+    let w=dot(p,COV)/mwp;
+    if(H===0&&C!==0&&N!==0&&O!==0)w*=1.07;                           // explosivos sin hidrógeno
+    const Do=Math.sqrt(2*q*F*(GAMo**2-1)), Q=F*q, D=Do+w*rho*1000;
+    const A=w*rho*1000/D, B=0.5*D*Do/Q;
+    const g=A+Math.sqrt((1+A)**2+B), alfa=Math.sqrt(1+B/(1+A)**2)-1;
+    const P=rho*D**2/((1+g)*1e6), rocj=1000*rho*(g+1)/g;
+    const grun=g*(g-1-2*A)/(g-A);                                    // hoja de Excel, columna Q
+    return {mw,tipo:tipo(C,H,O,W),D,P,q,g,alfa,grun,Do,w,rocj,productos:p};
+  }
+  return {calcular,productos,tipo};
+})();
+</script>
+
+<script id="base">
+/* Lectura, escritura y mezcla de la base de datos. */
+const Base=(()=>{
+  const CE=['acronimo','nombre','C','H','N','O','X_pct','dH_cal_g','referencia'];
+  const CM=['acronimo','densidad_g_cm3','D_m_s','P_kbar','referencia','nota'];
+  const NE=['C','H','N','O','X_pct','dH_cal_g'], NM=['densidad_g_cm3','D_m_s','P_kbar'];
+  const CLAVE='deos-datos-v1';
+  // Número con coma o punto decimal; null si está vacío, NaN si no es un número
+  function num(s){s=String(s??'').trim().replace(/[−–]/,'-');if(s==='')return null;return /^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/.test(s)?+s.replace(',','.'):NaN}
+  const txt=n=>n===null||n===undefined?'':String(+n.toPrecision(12)).replace('.',',');
+  function leerCsv(t){
+    t=t.replace(/^\uFEFF/,'');const cab=t.split(/\r?\n/).find(l=>l.trim())||'', sep=cab.includes(';')?';':',';
+    const filas=[];let f=[],c='',q=false;
+    for(let i=0;i<t.length;i++){const x=t[i];
+      if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+      else if(x==='"'&&c==='')q=true;
+      else if(x===sep){f.push(c);c=''}
+      else if(x==='\n'){f.push(c);filas.push(f);f=[];c=''}
+      else if(x!=='\r')c+=x}
+    if(c!==''||f.length){f.push(c);filas.push(f)}
+    const h=(filas.shift()||[]).map(s=>s.trim());
+    return {cab:h,filas:filas.filter(r=>r.some(v=>v.trim())).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]??'').trim()])))};
+  }
+  const cel=s=>/[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+  const escribir=(cols,filas)=>'\uFEFF'+[cols,...filas.map(o=>cols.map(k=>typeof o[k]==='number'||o[k]===null?txt(o[k]):cel(o[k]??'')))].map(r=>r.join(';')).join('\r\n')+'\r\n';
+  // Devuelve '' si la fila sirve o el motivo por el que no
+  function malE(e){
+    if(!e.acronimo)return 'falta el acrónimo';
+    for(const k of NE)if(!Number.isFinite(e[k]))return 'falta '+k+' o no es un número';
+    if(['C','H','N','O','X_pct'].some(k=>e[k]<0)||e.X_pct>=100||e.C+e.H+e.N+e.O<=0)return 'composición no válida';
+    return '';
+  }
+  function malM(m){
+    if(!m.acronimo)return 'falta el acrónimo';
+    if(!(m.densidad_g_cm3>0))return 'densidad no válida';
+    if([m.D_m_s,m.P_kbar].some(v=>v!==null&&!(v>0)))return 'D y P deben ser números positivos';
+    if(m.D_m_s===null&&m.P_kbar===null)return 'falta D o P';
+    return '';
+  }
+  const conv=(o,cols,ns)=>Object.fromEntries(cols.map(k=>[k,ns.includes(k)?num(o[k]):String(o[k]??'').trim()]));
+  const aE=o=>{const e=conv(o,CE,NE);if(e.X_pct===null)e.X_pct=0;if(!e.nombre)e.nombre=e.acronimo;return e};
+  const aM=o=>conv(o,CM,NM);
+  const id=s=>s.trim().toLowerCase();
+  const igualE=(a,b)=>NE.every(k=>a[k]===b[k]);
+  const claveM=m=>[id(m.acronimo),m.densidad_g_cm3,m.D_m_s,m.P_kbar,m.referencia].join('|');
+  const bloque=n=>leerCsv(document.getElementById('datos-'+n).textContent.trimStart()).filas;
+  const E0=bloque('explosivos').map(aE), M0=bloque('medidas').map(aM), refs=bloque('referencias');
+  const S={E:[],M:[],guardado:true};           // datos propios
+  const buscar=a=>[...E0,...S.E].find(e=>id(e.acronimo)===id(a));
+  const esMio=x=>S.E.includes(x)||S.M.includes(x);
+  function guardar(){try{localStorage.setItem(CLAVE,JSON.stringify({E:S.E,M:S.M}));S.guardado=true}catch(e){S.guardado=false}return S.guardado}
+  // Incorpora explosivos y medidas; nunca cambia los de la base publicada
+  function mezclar(Es,Ms){
+    const r={exp:0,med:0,iguales:0,renombrados:[],malas:[]}, cambio={};
+    Es.forEach((e,i)=>{
+      const m=malE(e);if(m){r.malas.push('explosivo «'+(e.acronimo||'fila '+(i+2))+'»: '+m);return}
+      const y=buscar(e.acronimo);
+      if(y&&igualE(y,e)){r.iguales++;return}
+      if(y){let n=2,a;do a=e.acronimo+' ('+n+++')';while(buscar(a)&&!igualE(buscar(a),e));
+        cambio[id(e.acronimo)]=a;r.renombrados.push(a);if(buscar(a)){r.iguales++;return}e={...e,acronimo:a}}
+      S.E.push(e);r.exp++;
+    });
+    const hay=new Set([...M0,...S.M].map(claveM));
+    Ms.forEach((m,i)=>{
+      const x=malM(m);if(x){r.malas.push('medida de «'+(m.acronimo||'fila '+(i+2))+'»: '+x);return}
+      if(hay.has(claveM(m))){r.iguales++;return}
+      if(cambio[id(m.acronimo)])m={...m,acronimo:cambio[id(m.acronimo)]};
+      if(!buscar(m.acronimo)){r.malas.push('medida de «'+m.acronimo+'»: ese explosivo no está en la base');return}
+      if(hay.has(claveM(m))){r.iguales++;return}
+      hay.add(claveM(m));S.M.push(m);r.med++;
+    });
+    return r;
+  }
+  let inicio=null;
+  try{const g=JSON.parse(localStorage.getItem(CLAVE)||'null');if(g)inicio=mezclar((g.E||[]).map(e=>({...e})),(g.M||[]).map(m=>({...m})))}catch(e){S.guardado=false}
+  return {CE,CM,num,txt,leerCsv,escribir,malE,malM,aE,aM,id,igualE,refs,E0,M0,S,buscar,esMio,guardar,mezclar,inicio,
+    explosivos:()=>[...E0,...S.E],medidas:()=>[...M0,...S.M],de:a=>[...M0,...S.M].filter(m=>id(m.acronimo)===id(a))};
+})();
+</script>
+
+<script id="interfaz">
+const $=i=>document.getElementById(i), {num,txt,id}=Base;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fx=(n,d)=>n.toFixed(d).replace('.',',').replace('-','−');
+const CAMPOS=['rho','C','H','N','O','W','HR'];
+const TIPOS=['con otros elementos','1 · oxígeno suficiente para H₂O y CO₂','2 · oxígeno para CO₂ y algo de carbono libre','3 · más carbono libre que CO₂','4 · sin oxígeno para CO₂, C ≥ O','5 · sin oxígeno para CO₂, C < O'];
+let R=null, ent=null;
+
+function leer(){
+  const v={},malos=[];
+  for(const k of CAMPOS){const n=num($(k).value);v[k]=n===null&&k==='W'?0:n;
+    const mal=!Number.isFinite(v[k])||(k!=='HR'&&v[k]<0)||(k==='rho'&&v[k]===0)||(k==='W'&&v[k]>=100);
+    if(mal)malos.push(k);$(k).setAttribute('aria-invalid',mal&&$(k).value.trim()!=='')}
+  return {v,malos};
+}
+// Explosivo de la base cuyo nombre y composición coinciden con lo introducido
+function vinculado(){
+  const e=Base.buscar($('acr').value);if(!e||!ent)return null;
+  return e.C===ent.C&&e.H===ent.H&&e.N===ent.N&&e.O===ent.O&&e.X_pct===ent.W&&e.dH_cal_g===ent.HR?e:null;
+}
+function calcular(){
+  const {v,malos}=leer(), av=$('aviso');R=null;ent=null;av.className='aviso';av.textContent='';
+  const NOM={rho:'densidad',W:'otros elementos',HR:'ΔH°'};
+  const comp=malos.filter(k=>k!=='rho');
+  if(!comp.length)ent=v;
+  if(malos.length){av.textContent='Falta o no es válido: '+malos.map(k=>NOM[k]||k).join(', ')+'.'}
+  else try{
+    R=DEoS.calcular(v);
+    const a=[];
+    if(v.rho<=1)a.push('El modelo está pensado para densidades mayores que 1 g/cm³.');
+    if(v.W>=10)a.push('El modelo está pensado para menos de un 10 % de otros elementos.');
+    if(a.length)av.textContent='Aviso: '+a.join(' ');
+  }catch(e){av.textContent=e.message;av.className='aviso err'}
+  $('kD').textContent=R?fx(R.D,0):'—';$('kP').textContent=R?fx(R.P,1):'—';$('kPk').textContent=R?'GPa ('+fx(R.P*10,0)+' kbar)':'GPa';
+  $('kQ').textContent=R?fx(R.q,0):'—';$('kG').textContent=R?fx(R.g,2):'—';$('bCsv').disabled=!R;
+  const pr=['H₂O','CO₂','C (sólido)','O₂','H₂','N₂'];
+  $('otros').innerHTML=R?[['Masa molar correspondiente a los moles introducidos',fx(R.mw,2)+' g'],['Dₒ, velocidad extrapolada a densidad nula',fx(R.Do,0)+' m/s'],['w, pendiente de D con la densidad',fx(R.w,3)+' (m/s)/(kg/m³)'],['Densidad en el estado CJ',fx(R.rocj/1000,3)+' g/cm³'],['Parámetro de Jones, α',fx(R.alfa,3)],['Parámetro de Grüneisen, Γ',fx(R.grun,3)],['Tipo de explosivo',TIPOS[R.tipo]],...pr.map((n,i)=>['Productos: '+n,fx(R.productos[i],3)+' mol'])].map(([a,b])=>`<tr><td class="t">${a}</td><td>${b}</td></tr>`).join(''):'';
+  pintarComparacion();estadoGuardar();
+}
+
+/* Gráficos: una serie del modelo y las medidas de la base */
+const SIM={modelo:'<path d="M0 7h18" stroke="var(--modelo)" stroke-width="2"/>',medida:'<circle cx="9" cy="7" r="4.5" fill="var(--medida)"/>',mia:'<path d="M9 1l6 6-6 6-6-6z" fill="var(--mia)"/>'};
+function pasos(a,b,n){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,5,10].find(k=>k*p>=r)*p,o=[];for(let x=Math.ceil(a/s-1e-9)*s;x<=b+s*1e-6;x+=s)o.push(+x.toPrecision(10));return o}
+function grafico(cont,f,puntos,dec,ud){
+  cont.innerHTML='';if(!ent)return;
+  let g;try{g=r=>f(DEoS.calcular({...ent,rho:r}));g(1)}catch(e){return}
+  const an=Math.max(cont.clientWidth,260),al=300,mi=54,md=12,ms=10,mb=28;
+  const rs=[...puntos.map(p=>p.x),...(R?[ent.rho]:[])];
+  const x0=Math.min(1,...rs.map(r=>Math.max(r-.05,.02))),x1=Math.max(2,...rs.map(r=>r+.05));
+  const N=60,cur=Array.from({length:N+1},(_,i)=>{const x=x0+(x1-x0)*i/N;return [x,g(x)]});
+  const ys=[...cur.map(c=>c[1]),...puntos.map(p=>p.y)],lo=Math.min(...ys),hi=Math.max(...ys),ho=(hi-lo)*.05,y0=Math.max(0,lo-ho),y1=hi+ho;
+  const X=x=>mi+(x-x0)/(x1-x0)*(an-mi-md),Y=y=>al-mb-(y-y0)/(y1-y0)*(al-ms-mb);
+  let s='';
+  for(const t of pasos(y0,y1,5))s+=`<path d="M${mi} ${Y(t)}H${an-md}" stroke="var(--grid)"/><text x="${mi-8}" y="${Y(t)+4}" text-anchor="end">${txt(t)}</text>`;
+  for(const t of pasos(x0,x1,an<420?4:6))s+=`<text x="${X(t)}" y="${al-8}" text-anchor="middle">${txt(t)}</text>`;
+  s+=`<path d="M${mi} ${al-mb}H${an-md}" stroke="var(--line)"/>`;
+  if(R)s+=`<path d="M${X(ent.rho)} ${ms}V${al-mb}" stroke="var(--mute)" stroke-dasharray="4 4"/>`;
+  s+=`<path d="${cur.map((c,i)=>(i?'L':'M')+X(c[0]).toFixed(1)+' '+Y(c[1]).toFixed(1)).join('')}" fill="none" stroke="var(--modelo)" stroke-width="2"/>`;
+  for(const p of puntos){const x=X(p.x),y=Y(p.y);s+=p.mia?`<path class="pt" d="M${x} ${y-7}l7 7-7 7-7-7z" fill="var(--mia)" stroke="var(--bg)" stroke-width="2"/>`:`<circle class="pt" cx="${x}" cy="${y}" r="5.5" fill="var(--medida)" stroke="var(--bg)" stroke-width="2"/>`}
+  if(R)s+=`<circle cx="${X(ent.rho)}" cy="${Y(f(R))}" r="4.5" fill="var(--bg)" stroke="var(--modelo)" stroke-width="2.5"/>`;
+  cont.innerHTML=`<svg width="${an}" height="${al}" viewBox="0 0 ${an} ${al}" role="img" aria-label="${ud[1]} frente a densidad: curva del modelo y ${puntos.length} medidas">${s}<g class="cur"></g></svg><div class="tip" hidden></div>`;
+  const svg=cont.firstChild,tip=cont.lastChild,cu=svg.querySelector('.cur');
+  const fuera=()=>{tip.hidden=true;cu.innerHTML=''};
+  svg.onpointerleave=fuera;
+  svg.onpointermove=svg.onpointerdown=ev=>{
+    const b=svg.getBoundingClientRect(),k=an/b.width,px=(ev.clientX-b.left)*k,py=(ev.clientY-b.top)*k;
+    if(px<mi||px>an-md)return fuera();
+    let m=null,d=16;for(const p of puntos){const e=Math.hypot(X(p.x)-px,Y(p.y)-py);if(e<d){d=e;m=p}}
+    const x=m?m.x:x0+(px-mi)/(an-mi-md)*(x1-x0),y=m?m.y:g(x);
+    cu.innerHTML=`<path d="M${X(x)} ${ms}V${al-mb}" stroke="var(--mute)"/><circle cx="${X(x)}" cy="${Y(y)}" r="${m?9:4}" fill="${m?'none':'var(--modelo)'}" stroke="var(--ink)" stroke-width="${m?2:0}"/>`;
+    tip.innerHTML=(m?(m.mia?'Medida tuya':'Medida')+(m.ref?' · ref. '+esc(m.ref):''):'Modelo')+`<br>${fx(x,2)} g/cm³ · <b>${fx(y,dec)} ${ud[0]}</b>`+(m?`<br>Modelo: ${fx(g(x),dec)} ${ud[0]}`:'');
+    tip.hidden=false;const tw=tip.offsetWidth,izq=X(x)/k;tip.style.left=Math.max(0,izq+14+tw>b.width?izq-14-tw:izq+14)+'px';tip.style.top=Math.max(0,Y(y)/k-tip.offsetHeight-10)+'px';
+  };
+}
+let ultimas=[];
+function pintarComparacion(){
+  const e=vinculado(),ms=e?Base.de(e.acronimo).slice().sort((a,b)=>a.densidad_g_cm3-b.densidad_g_cm3):[];ultimas=ms;
+  $('hComp').textContent='Modelo y medidas'+(e?': '+e.acronimo:'');
+  $('tComp').textContent=e?(ms.length?ms.length+(ms.length===1?' medida':' medidas')+' en la base de datos.':'Este explosivo aún no tiene medidas en la base de datos.')
+    :Base.buscar($('acr').value)?'Has cambiado la composición de este explosivo, así que no se muestran sus medidas.':'Carga un explosivo de la base, o guarda el tuyo, para ver y añadir medidas.';
+  $('zMed').hidden=!e;
+  const hayB=ms.some(m=>!Base.esMio(m)),hayM=ms.some(Base.esMio);
+  $('ley').innerHTML=[['modelo','Modelo DEoS',1],['medida','Medidas de la base',hayB],['mia','Medidas tuyas',hayM]].filter(x=>x[2]).map(x=>`<span><svg viewBox="0 0 18 14" aria-hidden="true">${SIM[x[0]]}</svg>${x[1]}</span>`).join('');
+  const pt=(k,f)=>ms.filter(m=>m[k]!==null).map(m=>({x:m.densidad_g_cm3,y:m[k]*f,mia:Base.esMio(m),ref:m.referencia}));
+  grafico($('gD'),r=>r.D,pt('D_m_s',1),0,['m/s','Velocidad de detonación']);
+  grafico($('gP'),r=>r.P,pt('P_kbar',.1),1,['GPa','Presión de detonación']);
+  const er=(a,b)=>a===null?'—':(b>a?'+':'')+fx((b/a-1)*100,1)+' %';
+  $('tMed').innerHTML=ms.map((m,i)=>{let r=null;try{r=DEoS.calcular({...ent,rho:m.densidad_g_cm3})}catch(x){}
+    return `<tr><td>${txt(m.densidad_g_cm3)}</td><td>${m.D_m_s===null?'—':fx(m.D_m_s,0)}</td><td>${r?fx(r.D,0):'—'}</td><td>${r?er(m.D_m_s,r.D):'—'}</td><td>${m.P_kbar===null?'—':fx(m.P_kbar/10,1)}</td><td>${r?fx(r.P,1):'—'}</td><td>${r?er(m.P_kbar,r.P*10):'—'}</td><td class="t" title="${esc(refTexto(m.referencia))}">${esc(m.referencia)}${m.nota?' · '+esc(m.nota):''}</td><td>${Base.esMio(m)?`<button class="mini" type="button" data-bm="${i}">Borrar</button>`:''}</td></tr>`}).join('');
+}
+const refTexto=k=>k.split(/[ ,()]+/).map(x=>Base.refs.find(r=>r.clave===x)?.referencia).filter(Boolean).join(' / ');
+
+function cargar(e){
+  $('acr').value=e.acronimo;for(const [k,c] of [['C','C'],['H','H'],['N','N'],['O','O'],['W','X_pct'],['HR','dH_cal_g']])$(k).value=txt(e[c]);
+  const ms=Base.de(e.acronimo);if(ms.length)$('rho').value=txt(Math.max(...ms.map(m=>m.densidad_g_cm3)));
+  const mio=Base.esMio(e);$('nomLargo').value=mio&&e.nombre!==e.acronimo?e.nombre:'';$('refExp').value=mio?e.referencia:'';
+  for(const k of ['mR','mD','mP','mF'])$(k).value='';
+  $('mExp').textContent='';$('mMed').textContent='Basta con D o con P.';calcular();
+}
+function estadoGuardar(){
+  const b=$('bExp'),a=$('acr').value.trim(),y=a&&Base.buscar(a),base=y&&!Base.esMio(y);
+  b.textContent=y&&!base?'Actualizar explosivo':'Añadir explosivo';b.disabled=!a||!ent||!!base;
+  $('mExp').textContent=!a?'Escribe un nombre o acrónimo.':!ent?'Completa la composición y ΔH°.':base?(vinculado()?'Ya está en la base de datos.':'Ese acrónimo ya existe en la base: usa otro nombre.'):'';
+}
+const avisoGuardado=()=>Base.S.guardado?'Guardado en este navegador.':'Añadido, pero este navegador no permite guardarlo: descarga los CSV antes de cerrar.';
+function pintarBase(){
+  const q=id($('filtro').value),solo=$('solo').value,cuenta={};
+  for(const m of Base.medidas())cuenta[id(m.acronimo)]=(cuenta[id(m.acronimo)]||0)+1;
+  const mias=new Set(Base.S.M.map(m=>id(m.acronimo)));
+  const T=Base.explosivos(),L=T.filter(e=>(!q||id(e.acronimo).includes(q)||id(e.nombre).includes(q))&&(!solo||Base.esMio(e)||mias.has(id(e.acronimo))));
+  $('tBase').textContent=`${Base.E0.length} explosivos y ${Base.M0.length} medidas publicados con el modelo. Tuyos: ${Base.S.E.length} explosivos y ${Base.S.M.length} medidas.`+(L.length<T.length?` Se muestran ${L.length}.`:'');
+  $('tExp').innerHTML=L.map(e=>{const mio=Base.esMio(e),a=esc(e.acronimo);return `<tr><td class="t acr">${a}${mio?'<span class="chip">mío</span>':''}</td><td><button class="mini" type="button" data-usar="${a}" aria-label="Usar ${a}">Usar</button>${mio?` <button class="mini" type="button" data-be="${a}">Borrar</button>`:''}</td><td class="nom t">${e.nombre===e.acronimo?'':esc(e.nombre)}</td>${['C','H','N','O'].map(k=>`<td>${txt(e[k])}</td>`).join('')}<td>${txt(e.X_pct)}</td><td>${txt(e.dH_cal_g)}</td><td>${cuenta[id(e.acronimo)]||0}</td><td title="${esc(refTexto(e.referencia))}">${esc(e.referencia)}</td></tr>`}).join('')||'<tr><td class="t" colspan="11">Ningún explosivo coincide.</td></tr>';
+  $('lista').innerHTML=T.map(e=>`<option value="${esc(e.acronimo)}">${e.nombre===e.acronimo?'':esc(e.nombre)}</option>`).join('');
+}
+function bajar(nombre,texto){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'text/csv;charset=utf-8'}));a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+// Borrado en dos pulsaciones, sin diálogos
+function confirmar(b,hacer){if(b.dataset.seguro){hacer();return}b.dataset.seguro=1;b.textContent='¿Borrar?';setTimeout(()=>{if(b.isConnected){delete b.dataset.seguro;b.textContent='Borrar'}},4000)}
+function refrescar(){pintarBase();calcular()}
+
+for(const k of ['acr',...CAMPOS])$(k).addEventListener('input',calcular);
+$('buscar').addEventListener('input',ev=>{const e=ev.target.value.trim()&&Base.buscar(ev.target.value);if(e)cargar(e)});
+$('buscar').addEventListener('change',ev=>{const e=Base.buscar(ev.target.value);if(e)ev.target.value=''});
+$('filtro').oninput=$('solo').onchange=pintarBase;
+$('bExp').onclick=()=>{
+  const a=$('acr').value.trim(),e={acronimo:a,nombre:$('nomLargo').value.trim()||a,C:ent.C,H:ent.H,N:ent.N,O:ent.O,X_pct:ent.W,dH_cal_g:ent.HR,referencia:$('refExp').value.trim()};
+  const mal=Base.malE(e);if(mal){$('mExp').textContent='No se puede guardar: '+mal+'.';return}
+  const y=Base.S.E.findIndex(x=>id(x.acronimo)===id(a));if(y>=0)Base.S.E[y]=e;else Base.S.E.push(e);
+  Base.guardar();refrescar();$('mExp').textContent=avisoGuardado();
+};
+$('bMed').onclick=()=>{
+  const e=vinculado(),p=num($('mP').value);if(!e)return;
+  const m={acronimo:e.acronimo,densidad_g_cm3:num($('mR').value),D_m_s:num($('mD').value),P_kbar:p===null?null:+(p*10).toPrecision(10),referencia:$('mF').value.trim(),nota:''};
+  const r=Base.mezclar([],[m]);
+  if(!r.med){$('mMed').textContent=r.iguales?'Esa medida ya está en la base.':'No se puede añadir: '+Base.malM(m)+'.';return}
+  Base.guardar();refrescar();for(const k of ['mR','mD','mP'])$(k).value='';$('mMed').textContent=avisoGuardado();
+};
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.usar!==undefined){cargar(Base.buscar(b.dataset.usar));scrollTo({top:0});$('rho').focus({preventScroll:true})}
+  if(b.dataset.bm!==undefined)confirmar(b,()=>{const m=ultimas[+b.dataset.bm];Base.S.M=Base.S.M.filter(x=>x!==m);Base.guardar();refrescar()});
+  if(b.dataset.be!==undefined)confirmar(b,()=>{const a=id(b.dataset.be);Base.S.E=Base.S.E.filter(x=>id(x.acronimo)!==a);Base.S.M=Base.S.M.filter(x=>id(x.acronimo)!==a);Base.guardar();refrescar()});
+});
+$('bCsv').onclick=()=>{
+  const cab=['nombre','densidad_g_cm3','C','H','N','O','X_pct','dH_cal_g','masa_g','tipo','D_m_s','P_GPa','Q_cal_g','gamma_CJ','Jones_alfa','Gruneisen','Do_m_s','w'];
+  const n=$('acr').value.trim()||'explosivo',r=k=>+k.toFixed(4);
+  bajar('DEoS_'+n.replace(/[^\p{L}\p{N}._-]+/gu,'-')+'_'+txt(ent.rho).replace(',','.')+'.csv',Base.escribir(cab,[{nombre:n,densidad_g_cm3:ent.rho,C:ent.C,H:ent.H,N:ent.N,O:ent.O,X_pct:ent.W,dH_cal_g:ent.HR,masa_g:r(R.mw),tipo:R.tipo,D_m_s:r(R.D),P_GPa:r(R.P),Q_cal_g:r(R.q),gamma_CJ:r(R.g),Jones_alfa:r(R.alfa),Gruneisen:r(R.grun),Do_m_s:r(R.Do),w:r(R.w)}]));
+};
+$('bDE').onclick=()=>bajar('explosivos.csv',Base.escribir(Base.CE,Base.explosivos()));
+$('bDM').onclick=()=>bajar('medidas.csv',Base.escribir(Base.CM,Base.medidas()));
+$('bImp').onclick=()=>$('fImp').click();
+$('fImp').onchange=async ev=>{
+  const Es=[],Ms=[],raros=[];
+  for(const f of ev.target.files){
+    const buf=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){t=new TextDecoder('windows-1252').decode(buf)}
+    const {cab,filas}=Base.leerCsv(t);
+    if(cab.includes('acronimo')&&cab.includes('dH_cal_g'))Es.push(...filas.map(Base.aE));
+    else if(cab.includes('acronimo')&&cab.includes('densidad_g_cm3'))Ms.push(...filas.map(Base.aM));
+    else raros.push(f.name);
+  }
+  ev.target.value='';const r=Base.mezclar(Es,Ms);Base.guardar();refrescar();
+  $('mImp').textContent=`Importados ${r.exp} explosivos y ${r.med} medidas nuevos; ${r.iguales} filas ya estaban.`
+    +(r.renombrados.length?' Ya existían con otra composición y se han guardado como: '+r.renombrados.join(', ')+'.':'')
+    +(r.malas.length?` ${r.malas.length} filas descartadas: `+r.malas.slice(0,5).join('; ')+(r.malas.length>5?'…':'.'):'')
+    +(raros.length?' No reconozco las columnas de '+raros.join(', ')+'.':'')
+    +(Base.S.guardado?'':' Este navegador no permite guardarlos: descarga los CSV antes de cerrar.');
+};
+$('tRef').innerHTML=Base.refs.map(r=>`<tr><td>${esc(r.clave)}</td><td class="t" style="white-space:normal">${esc(r.clave==='c'?'Valor calculado a partir de los componentes de la mezcla':r.referencia)}</td></tr>`).join('');
+let anchoPrevio=0;new ResizeObserver(()=>{const w=$('gD').clientWidth;if(w!==anchoPrevio){anchoPrevio=w;pintarComparacion()}}).observe($('gD'));
+pintarBase();cargar(Base.buscar('PBX9502'));
+</script>
+</body>
+</html>
